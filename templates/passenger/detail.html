@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}{{ passenger.full_name }}{% endblock %}
+{% block page_title %}Passenger Detail{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>{{ passenger.full_name }}</h1>
+    <p>{{ passenger.email }} · <span class="badge badge-{{ passenger.frequent_flyer_tier }}">{{ passenger.frequent_flyer_tier|title }}</span></p>
+  </div>
+  <div class="page-header-actions">
+    <a href="{{ url_for('passenger.edit', passenger_id=passenger.id) }}" class="btn btn-outline"><i class="fas fa-pen"></i> Edit</a>
+    <a href="{{ url_for('passenger.index') }}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Back</a>
+  </div>
+</div>
+<div class="grid-2" style="margin-bottom:24px;">
+  <div class="card">
+    <div class="card-header"><div class="card-title">Personal Information</div></div>
+    <div class="detail-row">
+      <div class="detail-item"><div class="detail-label">Full Name</div><div class="detail-value">{{ passenger.full_name }}</div></div>
+      <div class="detail-item"><div class="detail-label">Gender</div><div class="detail-value">{{ passenger.gender or '—' }}</div></div>
+      <div class="detail-item"><div class="detail-label">Nationality</div><div class="detail-value">{{ passenger.nationality or '—' }}</div></div>
+    </div>
+    <hr class="divider"/>
+    <div class="detail-row">
+      <div class="detail-item"><div class="detail-label">Email</div><div class="detail-value">{{ passenger.email }}</div></div>
+      <div class="detail-item"><div class="detail-label">Phone</div><div class="detail-value">{{ passenger.phone or '—' }}</div></div>
+    </div>
+    <hr class="divider"/>
+    <div class="detail-row">
+      <div class="detail-item"><div class="detail-label">Passport</div><div class="detail-value">{{ passenger.passport_number or '—' }}</div></div>
+      <div class="detail-item"><div class="detail-label">Expiry</div><div class="detail-value">{{ passenger.passport_expiry or '—' }}</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">Frequent Flyer</div></div>
+    <div class="detail-row">
+      <div class="detail-item"><div class="detail-label">FF ID</div><div class="detail-value fw-display" style="font-size:1.2rem;">{{ passenger.frequent_flyer_id }}</div></div>
+      <div class="detail-item">
+        <div class="detail-label">Tier</div>
+        <div class="detail-value"><span class="badge badge-{{ passenger.frequent_flyer_tier }}" style="font-size:.9rem;padding:5px 14px;">{{ passenger.frequent_flyer_tier|title }}</span></div>
+      </div>
+    </div>
+    <hr class="divider"/>
+    <div class="detail-item">
+      <div class="detail-label">Miles Earned</div>
+      <div class="detail-value" style="font-size:1.4rem;">{{ "{:,}".format(passenger.miles_earned) }} <span style="font-size:.8rem;color:var(--text3);">miles</span></div>
+    </div>
+    <div class="progress-bar-wrap mt-4">
+      <div class="progress-bar" style="width:{{ [passenger.miles_earned / 1500, 100] | min }}%;"></div>
+    </div>
+    <div style="font-size:.72rem;color:var(--text3);margin-top:6px;">Progress to next tier</div>
+  </div>
+</div>
+<div class="card">
+  <div class="card-header"><div class="card-title">Booking History</div></div>
+  {% if bookings %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>PNR</th><th>Flight</th><th>Route</th><th>Class</th><th>Amount</th><th>Date</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for b in bookings %}
+        <tr>
+          <td><a href="{{ url_for('reservation.booking_detail', booking_id=b.id) }}" style="color:var(--accent);text-decoration:none;">{{ b.pnr }}</a></td>
+          <td>{{ b.flight.flight_number }}</td>
+          <td>{{ b.flight.route.origin_code }} → {{ b.flight.route.destination_code }}</td>
+          <td>{{ b.cabin_class|title }}</td>
+          <td>₹{{ "{:,.0f}".format(b.total_amount) }}</td>
+          <td style="font-size:.8rem;color:var(--text2);">{{ b.booking_date.strftime('%d %b %Y') }}</td>
+          <td><span class="badge badge-{{ b.status }}">{{ b.status|title }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><i class="fas fa-ticket-slash"></i><p>No booking history.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

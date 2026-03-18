@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Fleet{% endblock %}
+{% block page_title %}Fleet Management{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left"><h1>Fleet</h1><p>Manage aircraft and maintenance status.</p></div>
+  <div class="page-header-actions">
+    <a href="{{ url_for('admin.index') }}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Back</a>
+    <a href="{{ url_for('admin.add_aircraft') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Add Aircraft</a>
+  </div>
+</div>
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Registration</th><th>Model</th><th>Manufacturer</th><th>Seats</th><th>Economy</th><th>Business</th><th>First</th><th>Year</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for a in aircraft %}
+        <tr>
+          <td class="fw-bold">{{ a.registration }}</td><td>{{ a.model }}</td><td>{{ a.manufacturer }}</td>
+          <td>{{ a.total_seats }}</td><td>{{ a.economy_seats }}</td><td>{{ a.business_seats }}</td><td>{{ a.first_seats }}</td>
+          <td>{{ a.manufactured_yr }}</td>
+          <td><span class="badge badge-{{ a.status }}">{{ a.status|title }}</span></td>
+          <td>
+            <form method="POST" action="{{ url_for('admin.aircraft_status', aircraft_id=a.id) }}" class="d-flex gap-2">
+              <select name="status" class="form-control" style="padding:4px 8px;font-size:.78rem;height:30px;min-width:100px;">
+                {% for s in ['active','maintenance','retired'] %}<option value="{{ s }}" {% if a.status==s %}selected{% endif %}>{{ s|title }}</option>{% endfor %}
+              </select>
+              <button type="submit" class="btn btn-outline btn-sm"><i class="fas fa-floppy-disk"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

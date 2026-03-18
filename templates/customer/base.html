@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}SkyWays{% endblock %} — Book Your Flight</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    :root {
+      --sky:    #0ea5e9;
+      --sky2:   #0284c7;
+      --sky-bg: #f0f9ff;
+      --ink:    #0f172a;
+      --ink2:   #334155;
+      --ink3:   #64748b;
+      --muted:  #94a3b8;
+      --border: #e2e8f0;
+      --card:   #ffffff;
+      --bg:     #f8fafc;
+      --green:  #16a34a;
+      --red:    #dc2626;
+      --amber:  #d97706;
+      --radius: 14px;
+      --shadow: 0 4px 20px rgba(15,23,42,0.08);
+      --shadow-lg: 0 12px 40px rgba(15,23,42,0.12);
+      --font: 'Plus Jakarta Sans', sans-serif;
+      --serif: 'Instrument Serif', serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin:0; padding:0; }
+    html { font-size:15px; scroll-behavior:smooth; }
+    body { font-family: var(--font); background: var(--bg); color: var(--ink); min-height:100vh; }
+    a { color: inherit; text-decoration: none; }
+    ::-webkit-scrollbar { width:6px; } ::-webkit-scrollbar-track { background:#f1f5f9; }
+    ::-webkit-scrollbar-thumb { background:#cbd5e1; border-radius:3px; }
+
+    /* ── NAV ─────────────────────────────────── */
+    .nav {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      position: sticky; top:0; z-index:100;
+    }
+    .nav-inner {
+      max-width: 1140px; margin: 0 auto;
+      padding: 0 24px;
+      height: 64px;
+      display: flex; align-items:center; gap:32px;
+    }
+    .nav-brand {
+      display:flex; align-items:center; gap:10px;
+      font-size:1.15rem; font-weight:800; color: var(--sky2);
+    }
+    .nav-brand-icon {
+      width:36px; height:36px; background:linear-gradient(135deg,var(--sky),#7c3aed);
+      border-radius:9px; display:grid; place-items:center; color:#fff; font-size:.9rem;
+    }
+    .nav-links { display:flex; gap:4px; flex:1; }
+    .nav-link {
+      padding:8px 14px; border-radius:8px; font-size:.88rem; font-weight:600;
+      color:var(--ink3); transition:all .18s;
+    }
+    .nav-link:hover, .nav-link.active { background:var(--sky-bg); color:var(--sky2); }
+    .nav-right { display:flex; align-items:center; gap:10px; margin-left:auto; }
+    .nav-user {
+      display:flex; align-items:center; gap:10px;
+      padding:6px 14px; border-radius:9px; background:var(--sky-bg);
+      font-size:.85rem; font-weight:600; color:var(--sky2);
+    }
+    .nav-avatar {
+      width:30px; height:30px; border-radius:50%;
+      background:linear-gradient(135deg,var(--sky),#7c3aed);
+      display:grid; place-items:center; color:#fff; font-size:.78rem; font-weight:700;
+    }
+    .btn-nav-logout {
+      padding:8px 16px; border-radius:8px; font-size:.85rem; font-weight:600;
+      color:var(--ink3); border:1px solid var(--border); background:#fff;
+      cursor:pointer; transition:all .18s;
+    }
+    .btn-nav-logout:hover { background:var(--bg); color:var(--red); border-color:var(--red); }
+
+    /* ── FLASH ───────────────────────────────── */
+    .flash-wrap { max-width:1140px; margin:16px auto 0; padding:0 24px; }
+    .alert {
+      display:flex; align-items:center; gap:10px;
+      padding:12px 16px; border-radius:10px;
+      font-size:.88rem; font-weight:500; margin-bottom:8px;
+      animation: fadeSlide .3s ease;
+    }
+    @keyframes fadeSlide { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:translateY(0)} }
+    .alert-close { margin-left:auto; background:none; border:none; font-size:1.1rem; cursor:pointer; opacity:.5; }
+    .alert-success { background:#f0fdf4; color:#166534; border:1px solid #bbf7d0; }
+    .alert-danger  { background:#fef2f2; color:#991b1b; border:1px solid #fecaca; }
+    .alert-warning { background:#fffbeb; color:#92400e; border:1px solid #fde68a; }
+    .alert-info    { background:#f0f9ff; color:#0369a1; border:1px solid #bae6fd; }
+
+    /* ── PAGE WRAPPER ────────────────────────── */
+    .page { max-width:1140px; margin:0 auto; padding:32px 24px 60px; }
+    .page-sm { max-width:760px; margin:0 auto; padding:32px 24px 60px; }
+
+    /* ── CARDS ───────────────────────────────── */
+    .card {
+      background:var(--card); border:1px solid var(--border);
+      border-radius:var(--radius); padding:24px;
+      box-shadow: var(--shadow);
+    }
+    .card-title { font-size:1rem; font-weight:700; color:var(--ink); margin-bottom:16px; }
+
+    /* ── BUTTONS ─────────────────────────────── */
+    .btn {
+      display:inline-flex; align-items:center; gap:8px;
+      padding:10px 22px; border-radius:10px; font-family:var(--font);
+      font-size:.88rem; font-weight:700; cursor:pointer; border:none;
+      text-decoration:none; transition:all .18s; white-space:nowrap;
+    }
+    .btn-sky {
+      background:linear-gradient(135deg,var(--sky),var(--sky2));
+      color:#fff; box-shadow:0 4px 14px rgba(14,165,233,.3);
+    }
+    .btn-sky:hover { transform:translateY(-1px); box-shadow:0 6px 18px rgba(14,165,233,.4); }
+    .btn-outline { background:#fff; color:var(--ink2); border:1.5px solid var(--border); }
+    .btn-outline:hover { border-color:var(--sky); color:var(--sky2); background:var(--sky-bg); }
+    .btn-danger-soft { background:#fef2f2; color:var(--red); border:1px solid #fecaca; }
+    .btn-danger-soft:hover { background:#fee2e2; }
+    .btn-green { background:#dcfce7; color:var(--green); border:1px solid #bbf7d0; }
+    .btn-green:hover { background:#bbf7d0; }
+    .btn-sm { padding:7px 14px; font-size:.8rem; border-radius:8px; }
+    .btn-lg { padding:14px 32px; font-size:1rem; border-radius:12px; }
+    .w-full { width:100%; justify-content:center; }
+
+    /* ── FORMS ───────────────────────────────── */
+    .form-group { display:flex; flex-direction:column; gap:5px; margin-bottom:16px; }
+    .form-group label { font-size:.78rem; font-weight:700; color:var(--ink2); text-transform:uppercase; letter-spacing:.5px; }
+    .form-control {
+      background:#fff; border:1.5px solid var(--border); border-radius:10px;
+      padding:11px 14px; font-family:var(--font); font-size:.9rem; color:var(--ink);
+      outline:none; transition:all .18s; width:100%;
+    }
+    .form-control:focus { border-color:var(--sky); box-shadow:0 0 0 3px rgba(14,165,233,.12); }
+    .form-control::placeholder { color:var(--muted); }
+    select.form-control option { background:#fff; }
+    .form-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; }
+    .input-icon { position:relative; }
+    .input-icon i { position:absolute; left:13px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:.88rem; }
+    .input-icon .form-control { padding-left:36px; }
+
+    /* ── BADGES ──────────────────────────────── */
+    .badge {
+      display:inline-flex; align-items:center; gap:5px;
+      padding:3px 10px; border-radius:20px; font-size:.72rem; font-weight:700;
+      white-space:nowrap;
+    }
+    .badge::before { content:''; width:5px; height:5px; border-radius:50%; background:currentColor; }
+    .badge-confirmed, .badge-active, .badge-completed { color:#166534; background:#f0fdf4; border:1px solid #bbf7d0; }
+    .badge-pending, .badge-scheduled  { color:#0369a1; background:#f0f9ff; border:1px solid #bae6fd; }
+    .badge-cancelled, .badge-failed   { color:#991b1b; background:#fef2f2; border:1px solid #fecaca; }
+    .badge-delayed, .badge-boarding   { color:#92400e; background:#fffbeb; border:1px solid #fde68a; }
+    .badge-bronze   { color:#92400e; background:#fef3c7; border:1px solid #fde68a; }
+    .badge-silver   { color:#475569; background:#f1f5f9; border:1px solid #e2e8f0; }
+    .badge-gold     { color:#854d0e; background:#fefce8; border:1px solid #fef08a; }
+    .badge-platinum { color:#1e293b; background:#f8fafc; border:1px solid #cbd5e1; }
+
+    /* ── STAT CARDS ──────────────────────────── */
+    .stat-row { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:14px; margin-bottom:28px; }
+    .stat-card {
+      background:#fff; border:1px solid var(--border); border-radius:var(--radius);
+      padding:18px 20px; transition:all .18s;
+    }
+    .stat-card:hover { box-shadow:var(--shadow); transform:translateY(-1px); }
+    .stat-label { font-size:.72rem; font-weight:700; color:var(--ink3); text-transform:uppercase; letter-spacing:.5px; }
+    .stat-value { font-size:1.7rem; font-weight:800; color:var(--ink); margin:4px 0 0; }
+    .stat-icon  { font-size:1.1rem; margin-bottom:8px; }
+
+    /* ── FLIGHT CARD ─────────────────────────── */
+    .flight-card {
+      background:#fff; border:1.5px solid var(--border); border-radius:16px;
+      padding:22px 24px; margin-bottom:14px; transition:all .2s;
+    }
+    .flight-card:hover { border-color:var(--sky); box-shadow:0 4px 20px rgba(14,165,233,.12); }
+    .f-route { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+    .f-code  { font-size:2rem; font-weight:800; color:var(--ink); line-height:1; }
+    .f-city  { font-size:.78rem; color:var(--ink3); margin-top:3px; }
+    .f-time  { font-size:1rem; font-weight:700; color:var(--sky2); margin-top:4px; }
+    .f-mid   { flex:1; text-align:center; }
+    .f-mid i { color:var(--sky); font-size:1.2rem; }
+    .f-mid-line { height:1px; background:var(--border); margin:6px 20px; }
+    .f-mid-dur  { font-size:.72rem; color:var(--ink3); margin-top:3px; }
+    .f-actions  { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .fare-box { text-align:right; }
+    .fare-from { font-size:.7rem; color:var(--ink3); text-transform:uppercase; letter-spacing:.5px; }
+    .fare-price { font-size:1.5rem; font-weight:800; color:var(--green); }
+    .fare-incl  { font-size:.7rem; color:var(--muted); }
+
+    /* ── TABLE ───────────────────────────────── */
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; font-size:.875rem; }
+    thead th { padding:11px 14px; text-align:left; font-size:.7rem; font-weight:700;
+               text-transform:uppercase; letter-spacing:.8px; color:var(--ink3);
+               border-bottom:2px solid var(--border); }
+    tbody tr { border-bottom:1px solid var(--border); transition:background .15s; }
+    tbody tr:last-child { border-bottom:none; }
+    tbody tr:hover { background:#f8fafc; }
+    tbody td { padding:13px 14px; vertical-align:middle; }
+
+    /* ── SECTION HEADING ─────────────────────── */
+    .section-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; }
+    .section-title { font-size:1.25rem; font-weight:800; }
+    .section-sub   { font-size:.85rem; color:var(--ink3); margin-top:2px; }
+
+    /* ── DIVIDER ──────────────────────────────── */
+    hr.div { border:none; border-top:1px solid var(--border); margin:20px 0; }
+
+    /* ── DETAIL GRID ─────────────────────────── */
+    .detail-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:16px; }
+    .dl { display:flex; flex-direction:column; gap:3px; }
+    .dl-label { font-size:.68rem; font-weight:700; color:var(--ink3); text-transform:uppercase; letter-spacing:.8px; }
+    .dl-value { font-size:.92rem; font-weight:600; color:var(--ink); }
+
+    /* ── PAGINATION ───────────────────────────── */
+    .pager { display:flex; gap:4px; justify-content:center; margin-top:20px; }
+    .pager-btn { min-width:34px; height:34px; padding:0 8px; display:grid; place-items:center;
+                 border-radius:8px; font-size:.83rem; font-weight:600; color:var(--ink3);
+                 background:#fff; border:1.5px solid var(--border); cursor:pointer; transition:all .15s; }
+    .pager-btn:hover { border-color:var(--sky); color:var(--sky2); }
+    .pager-btn.active { background:var(--sky2); color:#fff; border-color:var(--sky2); }
+
+    /* ── BOARDING PASS ───────────────────────── */
+    .bp-wrap {
+      background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 100%);
+      border-radius:20px; overflow:hidden; max-width:640px; margin:0 auto;
+      color:#fff; box-shadow:0 20px 60px rgba(15,23,42,.25);
+    }
+    .bp-top { background:linear-gradient(90deg,var(--sky2),#7c3aed); padding:18px 28px;
+              display:flex; justify-content:space-between; align-items:center; }
+    .bp-airline { font-size:1.3rem; font-weight:800; }
+    .bp-route-area { padding:28px; display:flex; align-items:center; }
+    .bp-apt { flex:1; text-align:center; }
+    .bp-apt-code { font-size:2.6rem; font-weight:800; letter-spacing:-1px; }
+    .bp-apt-city { font-size:.75rem; color:rgba(255,255,255,.6); margin-top:2px; }
+    .bp-apt-time { font-size:1rem; font-weight:700; color:var(--sky); margin-top:6px; }
+    .bp-mid { flex:0 0 80px; text-align:center; color:rgba(255,255,255,.4); }
+    .bp-mid-plane { font-size:1.4rem; color:var(--sky); }
+    .bp-details { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; padding:16px 28px 24px; }
+    .bp-dl { display:flex; flex-direction:column; gap:3px; }
+    .bp-dl-label { font-size:.6rem; color:rgba(255,255,255,.5); text-transform:uppercase; letter-spacing:1px; }
+    .bp-dl-value { font-size:.95rem; font-weight:700; }
+    .bp-dashed { border:none; border-top:2px dashed rgba(255,255,255,.15); margin:0 28px; }
+
+    /* ── RESPONSIVE ──────────────────────────── */
+    @media (max-width: 680px) {
+      .nav-links { display:none; }
+      .page, .page-sm { padding:20px 16px 40px; }
+      .bp-details { grid-template-columns:repeat(2,1fr); }
+      .f-route { flex-direction:column; gap:8px; align-items:flex-start; }
+    }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="{{ url_for('customer.home') }}" class="nav-brand">
+      <div class="nav-brand-icon"><i class="fas fa-plane-departure"></i></div>
+      SkyWays
+    </a>
+    <div class="nav-links">
+      <a href="{{ url_for('customer.home') }}"
+         class="nav-link {% if request.endpoint == 'customer.home' %}active{% endif %}">Home</a>
+      <a href="{{ url_for('customer.search') }}"
+         class="nav-link {% if request.endpoint == 'customer.search' %}active{% endif %}">Search Flights</a>
+      <a href="{{ url_for('customer.my_bookings') }}"
+         class="nav-link {% if 'booking' in request.endpoint %}active{% endif %}">My Bookings</a>
+      <a href="{{ url_for('customer.profile') }}"
+         class="nav-link {% if request.endpoint == 'customer.profile' %}active{% endif %}">Profile</a>
+    </div>
+    <div class="nav-right">
+      <div class="nav-user">
+        <div class="nav-avatar">{{ current_user.username[0].upper() }}</div>
+        {{ current_user.username }}
+      </div>
+      <a href="{{ url_for('auth.logout') }}" class="btn-nav-logout">
+        <i class="fas fa-right-from-bracket"></i> Logout
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- FLASH -->
+<div class="flash-wrap">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+    <div class="alert alert-{{ cat }}">
+      <i class="fas {% if cat=='success' %}fa-circle-check{% elif cat=='danger' %}fa-circle-xmark{% elif cat=='warning' %}fa-triangle-exclamation{% else %}fa-circle-info{% endif %}"></i>
+      {{ msg }}
+      <button class="alert-close" onclick="this.parentElement.remove()">×</button>
+    </div>
+    {% endfor %}
+  {% endwith %}
+</div>
+
+{% block content %}{% endblock %}
+
+<script>
+document.querySelectorAll('.alert').forEach(a => {
+  setTimeout(() => { a.style.opacity='0'; a.style.transition='.4s';
+    setTimeout(()=>a.remove(), 400); }, 5000);
+});
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

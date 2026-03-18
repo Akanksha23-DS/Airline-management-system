@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Airport Operations{% endblock %}
+{% block page_title %}Airport Operations{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left"><h1>Airport Operations</h1><p>Gates, check-in counters, and boarding management.</p></div>
+</div>
+
+<div class="grid-2" style="margin-bottom:24px;">
+  <!-- Gate Assignment -->
+  <div class="card">
+    <div class="card-header"><div class="card-title">Gate Assignment</div></div>
+    <form method="POST" action="{{ url_for('airport.assign_gate') }}" style="margin-bottom:16px;">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Gate</label>
+          <select name="gate_id" class="form-control" required>
+            {% for g in gates %}
+            {% if g.status == 'available' %}
+            <option value="{{ g.id }}">{{ g.gate_number }} — Terminal {{ g.terminal }}</option>
+            {% endif %}
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Flight</label>
+          <select name="flight_id" class="form-control" required>
+            {% for f in active_flights %}
+            <option value="{{ f.id }}">{{ f.flight_number }} ({{ f.route.origin_code }}→{{ f.route.destination_code }})</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-map-pin"></i> Assign Gate</button>
+    </form>
+    <hr class="divider"/>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;">
+      {% for g in gates %}
+      <div style="padding:10px 6px;text-align:center;border-radius:10px;border:1px solid var(--border);
+                  {% if g.status == 'available' %}background:rgba(0,230,118,.08);border-color:rgba(0,230,118,.2);
+                  {% elif g.status == 'occupied' %}background:rgba(255,171,0,.08);border-color:rgba(255,171,0,.2);
+                  {% else %}background:rgba(255,82,82,.08);border-color:rgba(255,82,82,.2);{% endif %}">
+        <div style="font-family:var(--font-display);font-weight:800;font-size:1rem;">{{ g.gate_number }}</div>
+        <div style="font-size:.62rem;color:var(--text3);">T{{ g.terminal }}</div>
+        <div style="font-size:.62rem;margin-top:3px;
+                    {% if g.status == 'available' %}color:var(--green);
+                    {% elif g.status == 'occupied' %}color:var(--amber);
+                    {% else %}color:var(--red);{% endif %}">
+          {{ g.status|title }}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Check-in Counters -->
+  <div class="card">
+    <div class="card-header"><div class="card-title">Check-in Counters</div></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Counter</th><th>Terminal</th><th>Agent</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          {% for c in counters %}
+          <tr>
+            <td class="fw-bold">{{ c.counter_no }}</td>
+            <td>T{{ c.terminal }}</td>
+            <td>{{ c.agent_name or '—' }}</td>
+            <td><span class="badge badge-{{ c.status }}">{{ c.status|title }}</span></td>
+            <td>
+              <form method="POST" action="{{ url_for('airport.toggle_counter', counter_id=c.id) }}">
+                <button type="submit" class="btn btn-outline btn-sm">
+                  {% if c.status == 'open' %}<i class="fas fa-lock"></i> Close{% else %}<i class="fas fa-lock-open"></i> Open{% endif %}
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Active Flights Board -->
+<div class="card">
+  <div class="card-header"><div class="card-title">Active Flight Board</div></div>
+  {% if active_flights %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Flight</th><th>Route</th><th>Departure</th><th>Gate</th><th>Status</th><th>Passengers</th></tr></thead>
+      <tbody>
+        {% for f in active_flights %}
+        <tr>
+          <td class="fw-bold fw-display">{{ f.flight_number }}</td>
+          <td>
+            <div class="flight-route" style="font-size:.85rem;">
+              <span>{{ f.route.origin_code }}</span><div class="route-arrow"></div><span>{{ f.route.destination_code }}</span>
+            </div>
+          </td>
+          <td class="fw-bold">{{ f.departure_time.strftime('%H:%M') }}</td>
+          <td>{{ f.gate or '—' }} <span style="color:var(--text3);font-size:.78rem;">T{{ f.terminal }}</span></td>
+          <td><span class="badge badge-{{ f.status }}">{{ f.status|replace('_',' ')|title }}</span></td>
+          <td>{{ f.bookings|selectattr('status','eq','confirmed')|list|length }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><i class="fas fa-plane-slash"></i><p>No active flights at this time.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

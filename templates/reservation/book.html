@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Book Flight{% endblock %}
+{% block page_title %}Booking{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>Book Seat</h1>
+    <p>Complete passenger booking for {{ flight.flight_number }}.</p>
+  </div>
+  <a href="{{ url_for('reservation.search') }}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Back</a>
+</div>
+
+<div class="grid-2">
+  <!-- Booking Form -->
+  <div class="card">
+    <div class="card-header"><div class="card-title">Passenger & Seat Details</div></div>
+    <form method="POST">
+      <div class="form-group">
+        <label>Select Passenger</label>
+        <select name="passenger_id" class="form-control" required>
+          <option value="">-- Select Passenger --</option>
+          {% for p in passengers %}
+          <option value="{{ p.id }}">{{ p.full_name }} ({{ p.email }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div style="text-align:center;margin:8px 0;color:var(--text3);font-size:.8rem;">
+        or <a href="{{ url_for('passenger.add') }}" style="color:var(--accent);">Add new passenger</a>
+      </div>
+      <div class="form-group">
+        <label>Cabin Class</label>
+        <select name="cabin_class" class="form-control" id="cabinSelect" onchange="updateFare(this.value)">
+          <option value="economy" {% if cabin == 'economy' %}selected{% endif %}>Economy — ₹{{ "{:,.0f}".format(flight.economy_fare or 0) }}</option>
+          <option value="business" {% if cabin == 'business' %}selected{% endif %}>Business — ₹{{ "{:,.0f}".format(flight.business_fare or 0) }}</option>
+          {% if flight.first_fare %}
+          <option value="first" {% if cabin == 'first' %}selected{% endif %}>First Class — ₹{{ "{:,.0f}".format(flight.first_fare or 0) }}</option>
+          {% endif %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Seat Number (optional)</label>
+        <input type="text" name="seat_number" class="form-control" placeholder="e.g. 12A"/>
+      </div>
+      <div class="form-group">
+        <label>Special Requests</label>
+        <textarea name="special_requests" class="form-control" rows="2" placeholder="Wheelchair, vegetarian meal, etc."></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary w-100" style="justify-content:center;">
+        <i class="fas fa-check-circle"></i> Confirm Booking
+      </button>
+    </form>
+  </div>
+
+  <!-- Flight Summary -->
+  <div>
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-header"><div class="card-title">Flight Summary</div></div>
+      <div class="flight-route" style="margin-bottom:20px;justify-content:center;">
+        <div style="text-align:center;">
+          <div class="route-code" style="font-size:2rem;">{{ flight.route.origin_code }}</div>
+          <div class="fw-bold text-accent">{{ flight.departure_time.strftime('%H:%M') }}</div>
+          <div style="font-size:.72rem;color:var(--text3);">{{ flight.departure_time.strftime('%d %b') }}</div>
+        </div>
+        <div style="flex:1;text-align:center;color:var(--text3);">
+          <i class="fas fa-plane" style="color:var(--accent);"></i>
+        </div>
+        <div style="text-align:center;">
+          <div class="route-code" style="font-size:2rem;">{{ flight.route.destination_code }}</div>
+          <div class="fw-bold text-accent">{{ flight.arrival_time.strftime('%H:%M') }}</div>
+          <div style="font-size:.72rem;color:var(--text3);">{{ flight.arrival_time.strftime('%d %b') }}</div>
+        </div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-item"><div class="detail-label">Flight</div><div class="detail-value">{{ flight.flight_number }}</div></div>
+        <div class="detail-item"><div class="detail-label">Aircraft</div><div class="detail-value">{{ flight.aircraft.model }}</div></div>
+        <div class="detail-item"><div class="detail-label">Gate</div><div class="detail-value">{{ flight.gate }}</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">Fare Breakdown</div></div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+        <span class="text-muted">Base Fare</span>
+        <span id="baseFare" class="fw-bold">₹{{ "{:,.0f}".format(fare) }}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+        <span class="text-muted">GST (18%)</span>
+        <span id="taxAmt" class="fw-bold">₹{{ "{:,.0f}".format(fare * 0.18) }}</span>
+      </div>
+      <hr class="divider"/>
+      <div style="display:flex;justify-content:space-between;">
+        <span class="fw-bold">Total</span>
+        <span id="totalAmt" class="fw-bold text-green" style="font-size:1.1rem;">₹{{ "{:,.0f}".format(fare * 1.18) }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const fares = {
+  economy:  {{ flight.economy_fare or 0 }},
+  business: {{ flight.business_fare or 0 }},
+  first:    {{ flight.first_fare or 0 }},
+};
+
+function updateFare(cabin) {
+  const base = fares[cabin] || 0;
+  const tax  = base * 0.18;
+  document.getElementById('baseFare').textContent = '₹' + Math.round(base).toLocaleString('en-IN');
+  document.getElementById('taxAmt').textContent   = '₹' + Math.round(tax).toLocaleString('en-IN');
+  document.getElementById('totalAmt').textContent = '₹' + Math.round(base + tax).toLocaleString('en-IN');
+}
+</script>
+{% endblock %}

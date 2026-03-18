@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Track Baggage{% endblock %}
+{% block page_title %}Baggage Tracker{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left"><h1>Track Baggage</h1><p>Enter a bag tag number to track its status.</p></div>
+  <a href="{{ url_for('baggage.index') }}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Back</a>
+</div>
+<div class="card" style="max-width:500px;margin-bottom:24px;">
+  <form method="GET" class="search-bar">
+    <div class="search-input-wrap">
+      <i class="fas fa-barcode"></i>
+      <input type="text" name="tag" value="{{ tag }}" class="form-control" placeholder="Enter Bag Tag (e.g. BAG1234567)" style="text-transform:uppercase;"/>
+    </div>
+    <button type="submit" class="btn btn-primary"><i class="fas fa-magnifying-glass"></i></button>
+  </form>
+</div>
+
+{% if result %}
+<div class="card" style="max-width:500px;">
+  <div class="card-header">
+    <div class="card-title">Bag: {{ result.tag_number }}</div>
+    <span class="badge badge-{{ result.status }}">{{ result.status|replace('_',' ')|title }}</span>
+  </div>
+  <div class="detail-row">
+    <div class="detail-item"><div class="detail-label">Passenger</div><div class="detail-value">{{ result.booking.passenger.full_name }}</div></div>
+    <div class="detail-item"><div class="detail-label">Flight</div><div class="detail-value">{{ result.booking.flight.flight_number }}</div></div>
+    <div class="detail-item"><div class="detail-label">Route</div>
+      <div class="detail-value">{{ result.booking.flight.route.origin_code }} → {{ result.booking.flight.route.destination_code }}</div>
+    </div>
+  </div>
+  <hr class="divider"/>
+  <div class="detail-row">
+    <div class="detail-item"><div class="detail-label">Type</div><div class="detail-value">{{ result.baggage_type|replace('_',' ')|title }}</div></div>
+    <div class="detail-item"><div class="detail-label">Weight</div><div class="detail-value">{{ result.weight_kg }} kg</div></div>
+    <div class="detail-item"><div class="detail-label">Checked In</div><div class="detail-value">{{ result.checked_at.strftime('%d %b %Y %H:%M') }}</div></div>
+  </div>
+  {% if result.excess_charge > 0 %}
+  <div class="info-box mt-4" style="border-color:rgba(255,171,0,.3);">
+    <span style="color:var(--amber);">Excess baggage charge: <strong>₹{{ "{:,.0f}".format(result.excess_charge) }}</strong></span>
+  </div>
+  {% endif %}
+
+  <!-- Status progress -->
+  <hr class="divider"/>
+  <div style="display:flex;justify-content:space-between;position:relative;padding:8px 0;">
+    <div style="position:absolute;top:20px;left:10%;right:10%;height:2px;background:var(--border2);z-index:0;"></div>
+    {% set steps = ['checked_in','loaded','in_transit','arrived'] %}
+    {% set step_idx = steps.index(result.status) if result.status in steps else -1 %}
+    {% for s in steps %}
+    <div style="text-align:center;z-index:1;flex:1;">
+      <div style="width:28px;height:28px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;font-size:.72rem;background:var(--surface2);color:var(--text3);">
+        •
+      </div>
+      <div style="font-size:.65rem;color:var(--text3);">{{ s|replace('_',' ')|title }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% elif tag %}
+<div class="card" style="max-width:500px;">
+  <div class="empty-state"><i class="fas fa-suitcase-rolling"></i><p>No bag found with tag <strong>{{ tag }}</strong>.</p></div>
+</div>
+{% endif %}
+{% endblock %}

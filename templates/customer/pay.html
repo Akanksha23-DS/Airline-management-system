@@ -1,0 +1,72 @@
+{% extends "customer/base.html" %}
+{% block title %}Pay for Booking{% endblock %}
+{% block content %}
+<div class="page-sm">
+  <div style="margin-bottom:20px;">
+    <a href="{{ url_for('customer.booking_detail', booking_id=booking.id) }}" style="color:var(--sky2);font-size:.85rem;font-weight:600;">
+      <i class="fas fa-arrow-left"></i> Back to Booking
+    </a>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 340px;gap:24px;" class="pay-grid">
+    <div class="card">
+      <div class="card-title"><i class="fas fa-lock" style="color:var(--sky);"></i> Secure Payment</div>
+      <form method="POST">
+        <div class="form-group">
+          <label>Payment Method</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            {% for val, icon, label in [('UPI','fas fa-mobile-screen-button','UPI'),
+                                        ('credit_card','fas fa-credit-card','Credit Card'),
+                                        ('debit_card','fas fa-credit-card','Debit Card'),
+                                        ('netbanking','fas fa-building-columns','Net Banking')] %}
+            <label style="display:flex;align-items:center;gap:10px;padding:14px 16px;border-radius:10px;
+                           border:1.5px solid var(--border);cursor:pointer;transition:all .18s;"
+                   id="pm_{{ val }}">
+              <input type="radio" name="payment_method" value="{{ val }}" style="accent-color:var(--sky2);"
+                     {% if loop.first %}checked{% endif %}
+                     onchange="document.querySelectorAll('.pm-label').forEach(e=>e.style.borderColor='var(--border)');document.getElementById('pm_{{ val }}').style.borderColor='var(--sky)'"/>
+              <i class="{{ icon }}" style="color:var(--sky2);width:16px;text-align:center;"></i>
+              <span style="font-weight:600;font-size:.88rem;">{{ label }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+        <div style="background:var(--sky-bg);border:1px solid #bae6fd;border-radius:10px;padding:16px;margin-bottom:20px;font-size:.82rem;color:var(--sky2);">
+          <i class="fas fa-circle-info"></i>
+          This is a demo system. No real payment is processed.
+        </div>
+        <button type="submit" class="btn btn-sky btn-lg w-full">
+          <i class="fas fa-lock"></i> Pay ₹{{ "{:,.2f}".format(booking.total_amount) }}
+        </button>
+      </form>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="card-title">Order Summary</div>
+        <div style="font-size:.8rem;color:var(--ink3);margin-bottom:12px;">Booking {{ booking.pnr }}</div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:.88rem;">
+          <span>{{ booking.flight.route.origin_code }} → {{ booking.flight.route.destination_code }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:.88rem;">
+          <span style="color:var(--ink3);">{{ booking.flight.departure_time.strftime('%d %b %Y') }} · {{ booking.cabin_class|title }}</span>
+        </div>
+        <hr class="div"/>
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:.88rem;">
+          <span style="color:var(--ink3);">Base fare</span><span>₹{{ "{:,.0f}".format(booking.fare_amount) }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:.88rem;">
+          <span style="color:var(--ink3);">GST (18%)</span><span>₹{{ "{:,.0f}".format(booking.taxes) }}</span>
+        </div>
+        <hr class="div"/>
+        <div style="display:flex;justify-content:space-between;font-weight:800;">
+          <span>Total</span><span style="color:var(--green);font-size:1.1rem;">₹{{ "{:,.2f}".format(booking.total_amount) }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+<style>
+@media(max-width:720px){ .pay-grid{ grid-template-columns:1fr !important; } }
+</style>

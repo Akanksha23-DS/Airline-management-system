@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block page_title %}User Management{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left"><h1>Users</h1></div>
+  <div class="page-header-actions">
+    <a href="{{ url_for('admin.index') }}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Back</a>
+    <a href="{{ url_for('admin.add_user') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Add User</a>
+  </div>
+</div>
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Created</th><th></th></tr></thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td class="fw-bold">{{ u.username }}</td><td style="color:var(--text2);">{{ u.email }}</td>
+          <td><span class="badge badge-{{ 'confirmed' if u.role == 'admin' else 'pending' }}">{{ u.role|title }}</span></td>
+          <td><span class="badge badge-{{ 'confirmed' if u.is_active else 'cancelled' }}">{{ 'Active' if u.is_active else 'Inactive' }}</span></td>
+          <td style="font-size:.8rem;color:var(--text2);">{{ u.created_at.strftime('%d %b %Y') }}</td>
+          <td><form method="POST" action="{{ url_for('admin.toggle_user', user_id=u.id) }}">
+            <button type="submit" class="btn btn-outline btn-sm">{% if u.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+          </form></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

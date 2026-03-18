@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Payments{% endblock %}
+{% block page_title %}Payment & Billing{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left"><h1>Payments</h1><p>Track transactions, invoices and refunds.</p></div>
+</div>
+<div class="card" style="margin-bottom:16px;padding:14px 20px;">
+  <div class="d-flex gap-2 flex-wrap">
+    {% for s in ['','pending','completed','failed','refunded'] %}
+    <a href="{{ url_for('payment.index', status=s) }}" class="btn btn-sm {% if status_filter == s %}btn-primary{% else %}btn-outline{% endif %}">
+      {{ s|title if s else 'All' }}
+    </a>
+    {% endfor %}
+  </div>
+</div>
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Invoice</th><th>PNR</th><th>Passenger</th><th>Amount</th><th>Method</th><th>Transaction ID</th><th>Date</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for p in payments %}
+        <tr>
+          <td><span class="tag">{{ p.invoice_number or '—' }}</span></td>
+          <td><span class="tag">{{ p.booking.pnr }}</span></td>
+          <td>{{ p.booking.passenger.full_name }}</td>
+          <td class="fw-bold">₹{{ "{:,.0f}".format(p.amount) }}</td>
+          <td>{{ p.method|replace('_',' ')|title if p.method else '—' }}</td>
+          <td style="font-size:.78rem;color:var(--text2);">{{ p.transaction_id or '—' }}</td>
+          <td style="font-size:.8rem;color:var(--text2);">{{ p.paid_at.strftime('%d %b %Y') if p.paid_at else '—' }}</td>
+          <td><span class="badge badge-{{ p.status }}">{{ p.status|title }}</span></td>
+          <td>
+            <div class="d-flex gap-2">
+              <a href="{{ url_for('payment.receipt', payment_id=p.id) }}" class="btn btn-outline btn-sm"><i class="fas fa-receipt"></i></a>
+              {% if p.status == 'completed' %}
+              <form method="POST" action="{{ url_for('payment.refund', payment_id=p.id) }}" onsubmit="return confirm('Process refund?')">
+                <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-rotate-left"></i></button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" style="text-align:center;padding:40px;color:var(--text3);">No payments found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if pagination.pages > 1 %}
+  <div class="pagination">
+    <a href="{{ url_for('payment.index', page=pagination.prev_num, status=status_filter) }}" class="page-btn {% if not pagination.has_prev %}disabled{% endif %}"><i class="fas fa-chevron-left"></i></a>
+    {% for pg in pagination.iter_pages(left_edge=1,right_edge=1,left_current=2,right_current=2) %}
+      {% if pg %}<a href="{{ url_for('payment.index', page=pg, status=status_filter) }}" class="page-btn {% if pg == pagination.page %}active{% endif %}">{{ pg }}</a>
+      {% else %}<span class="page-btn" style="pointer-events:none;">…</span>{% endif %}
+    {% endfor %}
+    <a href="{{ url_for('payment.index', page=pagination.next_num, status=status_filter) }}" class="page-btn {% if not pagination.has_next %}disabled{% endif %}"><i class="fas fa-chevron-right"></i></a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block page_title %}Reporting & Analytics{% endblock %}
+{% block head %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left"><h1>Reports & Analytics</h1><p>Revenue, performance and passenger statistics.</p></div>
+</div>
+
+<!-- KPI Row -->
+<div class="stat-grid" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr));">
+  <div class="stat-card">
+    <div class="stat-top"><div class="stat-icon purple"><i class="fas fa-indian-rupee-sign"></i></div></div>
+    <div class="stat-value">₹{{ "{:,.0f}".format(total_revenue) }}</div>
+    <div class="stat-label">Total Revenue</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top"><div class="stat-icon green"><i class="fas fa-calendar-month"></i></div></div>
+    <div class="stat-value">₹{{ "{:,.0f}".format(month_revenue) }}</div>
+    <div class="stat-label">Last 30 Days</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top"><div class="stat-icon blue"><i class="fas fa-ticket"></i></div></div>
+    <div class="stat-value">{{ confirmed_bookings }}</div>
+    <div class="stat-label">Confirmed Bookings</div>
+    <div style="font-size:.72rem;color:var(--red);margin-top:2px;">{{ cancelled_bookings }} cancelled</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top"><div class="stat-icon green"><i class="fas fa-plane-circle-check"></i></div></div>
+    <div class="stat-value">{{ on_time_pct }}%</div>
+    <div class="stat-label">On-Time Performance</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top"><div class="stat-icon amber"><i class="fas fa-clock"></i></div></div>
+    <div class="stat-value">{{ delayed_flights }}</div>
+    <div class="stat-label">Delayed Flights</div>
+    <div style="font-size:.72rem;color:var(--red);margin-top:2px;">{{ cancelled_flights }} cancelled</div>
+  </div>
+</div>
+
+<div class="grid-2" style="margin-bottom:24px;">
+  <!-- Revenue Trend -->
+  <div class="card">
+    <div class="card-header"><div class="card-title">Monthly Revenue</div></div>
+    <div class="chart-container"><canvas id="revenueChart"></canvas></div>
+  </div>
+
+  <!-- Cabin Class Breakdown -->
+  <div class="card">
+    <div class="card-header"><div class="card-title">Bookings by Cabin Class</div></div>
+    <div class="chart-container"><canvas id="cabinChart"></canvas></div>
+  </div>
+</div>
+
+<div class="grid-2" style="margin-bottom:24px;">
+  <!-- Top Routes -->
+  <div class="card">
+    <div class="card-header"><div class="card-title">Top Flights by Bookings</div></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Flight</th><th>Bookings</th><th>Revenue</th></tr></thead>
+        <tbody>
+          {% for r in top_routes %}
+          <tr>
+            <td><span class="tag">{{ r[0] }}</span></td>
+            <td><strong>{{ r[1] }}</strong></td>
+            <td class="text-green">₹{{ "{:,.0f}".format(r[2] or 0) }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="3" class="text-center" style="padding:30px;color:var(--text3);">No data</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Frequent Flyer Tiers -->
+  <div class="card">
+    <div class="card-header"><div class="card-title">Frequent Flyer Tiers</div></div>
+    <div class="chart-container"><canvas id="tierChart"></canvas></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+Chart.defaults.color = '#8a9bbf';
+Chart.defaults.borderColor = 'rgba(255,255,255,0.07)';
+
+const chartOpts = {
+  responsive: true, maintainAspectRatio: false,
+  plugins: { legend: { labels: { color: '#8a9bbf', boxWidth: 12 } } },
+  scales: {
+    y: { grid: { color: 'rgba(255,255,255,0.05)' } },
+    x: { grid: { display: false } }
+  }
+};
+
+// Monthly Revenue
+new Chart(document.getElementById('revenueChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ monthly | map(attribute='month') | list | tojson }},
+    datasets: [{
+      label: 'Revenue (₹)',
+      data: {{ monthly | map(attribute='revenue') | list | tojson }},
+      backgroundColor: 'rgba(0,212,255,0.25)',
+      borderColor: '#00d4ff',
+      borderWidth: 2,
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    ...chartOpts,
+    plugins: { legend: { display: false },
+      tooltip: { callbacks: { label: c => ' ₹' + c.parsed.y.toLocaleString('en-IN') } }
+    }
+  }
+});
+
+// Cabin class
+const cabinData  = {{ cabin_data | tojson }};
+const cabinColors = { economy:'rgba(0,230,118,.6)', business:'rgba(0,212,255,.6)', first:'rgba(255,215,0,.6)' };
+new Chart(document.getElementById('cabinChart'), {
+  type: 'doughnut',
+  data: {
+    labels: cabinData.map(d => d[0]?.charAt(0).toUpperCase() + d[0]?.slice(1)),
+    datasets: [{
+      data: cabinData.map(d => d[1]),
+      backgroundColor: cabinData.map(d => cabinColors[d[0]] || 'rgba(124,77,255,.6)'),
+      borderWidth: 2,
+      borderColor: '#1a2340',
+    }]
+  },
+  options: { responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom', labels: { color: '#8a9bbf', boxWidth: 12 } } }
+  }
+});
+
+// Tier chart
+const tierData = {{ tier_data | tojson }};
+const tierColors = { bronze:'rgba(205,127,50,.6)', silver:'rgba(170,170,170,.6)', gold:'rgba(255,215,0,.6)', platinum:'rgba(224,224,224,.6)' };
+new Chart(document.getElementById('tierChart'), {
+  type: 'doughnut',
+  data: {
+    labels: tierData.map(d => d[0]?.charAt(0).toUpperCase() + d[0]?.slice(1)),
+    datasets: [{
+      data: tierData.map(d => d[1]),
+      backgroundColor: tierData.map(d => tierColors[d[0]] || 'rgba(0,212,255,.4)'),
+      borderWidth: 2,
+      borderColor: '#1a2340',
+    }]
+  },
+  options: { responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom', labels: { color: '#8a9bbf', boxWidth: 12 } } }
+  }
+});
+</script>
+{% endblock %}

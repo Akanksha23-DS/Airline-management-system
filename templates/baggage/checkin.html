@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Baggage Check-in{% endblock %}
+{% block page_title %}Baggage Check-in{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left"><h1>Baggage Check-in</h1><p>PNR: {{ booking.pnr }}</p></div>
+  <a href="{{ url_for('reservation.booking_detail', booking_id=booking.id) }}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Back</a>
+</div>
+<div class="card" style="max-width:600px;">
+  <div class="info-box" style="margin-bottom:20px;">
+    <div class="detail-row">
+      <div class="detail-item"><div class="detail-label">Passenger</div><div class="detail-value">{{ booking.passenger.full_name }}</div></div>
+      <div class="detail-item"><div class="detail-label">Flight</div><div class="detail-value">{{ booking.flight.flight_number }}</div></div>
+      <div class="detail-item"><div class="detail-label">Class</div><div class="detail-value">{{ booking.cabin_class|title }}</div></div>
+    </div>
+  </div>
+  <form method="POST" id="baggageForm">
+    <div class="form-group">
+      <label>Number of Bags</label>
+      <select name="num_bags" class="form-control" id="numBags" onchange="updateBagForms(this.value)">
+        <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+      </select>
+    </div>
+    <div id="bagForms">
+      <div class="info-box" style="margin-bottom:12px;">
+        <div style="font-family:var(--font-display);font-weight:700;margin-bottom:12px;font-size:.9rem;">Bag #1</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Weight (kg)</label>
+            <input type="number" name="weight_0" class="form-control" step="0.1" min="0" max="50" placeholder="0.0"/>
+          </div>
+          <div class="form-group">
+            <label>Type</label>
+            <select name="type_0" class="form-control">
+              <option value="checked">Checked</option>
+              <option value="carry_on">Carry-on</option>
+              <option value="oversized">Oversized</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="info-box" style="margin-bottom:16px;border-color:rgba(255,171,0,.3);">
+      <span style="color:var(--amber);font-size:.82rem;"><i class="fas fa-circle-info"></i> Excess charge of ₹500/kg applies above 23kg per bag.</span>
+    </div>
+    <button type="submit" class="btn btn-primary"><i class="fas fa-check"></i> Check In Baggage</button>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function updateBagForms(n) {
+  const c = document.getElementById('bagForms');
+  c.innerHTML = '';
+  for (let i = 0; i < n; i++) {
+    c.innerHTML += `<div class="info-box" style="margin-bottom:12px;">
+      <div style="font-family:var(--font-display);font-weight:700;margin-bottom:12px;font-size:.9rem;">Bag #${i+1}</div>
+      <div class="form-row">
+        <div class="form-group"><label>Weight (kg)</label><input type="number" name="weight_${i}" class="form-control" step="0.1" min="0" max="50" placeholder="0.0"/></div>
+        <div class="form-group"><label>Type</label><select name="type_${i}" class="form-control">
+          <option value="checked">Checked</option><option value="carry_on">Carry-on</option><option value="oversized">Oversized</option>
+        </select></div>
+      </div>
+    </div>`;
+  }
+}
+</script>
+{% endblock %}

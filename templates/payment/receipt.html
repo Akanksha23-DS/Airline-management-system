@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Receipt {{ payment.invoice_number }}{% endblock %}
+{% block page_title %}Payment Receipt{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left"><h1>Receipt</h1><p>{{ payment.invoice_number }}</p></div>
+  <div class="page-header-actions">
+    <button onclick="window.print()" class="btn btn-outline"><i class="fas fa-print"></i> Print</button>
+    <a href="{{ url_for('payment.index') }}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Back</a>
+  </div>
+</div>
+<div class="card" style="max-width:560px;">
+  <div style="text-align:center;margin-bottom:24px;">
+    <div style="width:56px;height:56px;background:linear-gradient(135deg,var(--green),#00c853);border-radius:50%;display:grid;place-items:center;margin:0 auto 12px;font-size:1.5rem;color:#fff;">
+      <i class="fas fa-check"></i>
+    </div>
+    <div style="font-family:var(--font-display);font-size:1.3rem;font-weight:800;">Payment Successful</div>
+    <div style="color:var(--text2);font-size:.85rem;margin-top:4px;">Transaction completed</div>
+  </div>
+
+  <div class="info-box" style="margin-bottom:20px;text-align:center;">
+    <div style="font-size:.72rem;color:var(--text3);letter-spacing:1px;">AMOUNT PAID</div>
+    <div style="font-size:2.2rem;font-weight:800;font-family:var(--font-display);color:var(--green);">₹{{ "{:,.2f}".format(payment.amount) }}</div>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+    <span class="text-muted">Invoice No.</span><span class="fw-bold">{{ payment.invoice_number }}</span>
+  </div>
+  <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+    <span class="text-muted">Transaction ID</span><span style="font-size:.82rem;">{{ payment.transaction_id }}</span>
+  </div>
+  <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+    <span class="text-muted">Payment Method</span><span>{{ payment.method|replace('_',' ')|title if payment.method else '—' }}</span>
+  </div>
+  <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+    <span class="text-muted">Date & Time</span><span>{{ payment.paid_at.strftime('%d %b %Y %H:%M') if payment.paid_at else '—' }}</span>
+  </div>
+  <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+    <span class="text-muted">Status</span><span class="badge badge-{{ payment.status }}">{{ payment.status|title }}</span>
+  </div>
+
+  <hr class="divider"/>
+
+  <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+    <span class="text-muted">Passenger</span><span class="fw-bold">{{ payment.booking.passenger.full_name }}</span>
+  </div>
+  <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+    <span class="text-muted">PNR</span><span class="tag">{{ payment.booking.pnr }}</span>
+  </div>
+  <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+    <span class="text-muted">Flight</span><span>{{ payment.booking.flight.flight_number }} · {{ payment.booking.flight.route.origin_code }} → {{ payment.booking.flight.route.destination_code }}</span>
+  </div>
+  <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+    <span class="text-muted">Base Fare</span><span>₹{{ "{:,.0f}".format(payment.booking.fare_amount) }}</span>
+  </div>
+  <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+    <span class="text-muted">GST (18%)</span><span>₹{{ "{:,.0f}".format(payment.booking.taxes) }}</span>
+  </div>
+
+  <hr class="divider"/>
+
+  <div class="d-flex gap-2 mt-4 flex-wrap">
+    <a href="{{ url_for('reservation.booking_detail', booking_id=payment.booking.id) }}" class="btn btn-outline btn-sm">
+      <i class="fas fa-ticket"></i> View Booking
+    </a>
+    <a href="{{ url_for('ticketing.boarding_pass', booking_id=payment.booking.id) }}" class="btn btn-primary btn-sm">
+      <i class="fas fa-id-card"></i> Get Boarding Pass
+    </a>
+  </div>
+</div>
+{% endblock %}

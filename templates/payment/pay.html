@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Process Payment{% endblock %}
+{% block page_title %}Process Payment{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left"><h1>Process Payment</h1><p>Complete payment for booking {{ booking.pnr }}</p></div>
+  <a href="{{ url_for('reservation.booking_detail', booking_id=booking.id) }}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Back</a>
+</div>
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header"><div class="card-title">Payment Method</div></div>
+    <form method="POST">
+      <div class="form-group">
+        <label>Select Payment Method</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px;">
+          {% for method, icon, label in [('UPI','fas fa-mobile-screen-button','UPI'),('credit_card','fas fa-credit-card','Credit Card'),('debit_card','fas fa-credit-card','Debit Card'),('netbanking','fas fa-building-columns','Net Banking')] %}
+          <label style="display:flex;align-items:center;gap:10px;padding:14px;border-radius:10px;border:1px solid var(--border2);cursor:pointer;transition:all .2s;"
+                 onclick="this.closest('form').querySelectorAll('.pay-method').forEach(e=>e.style.borderColor='var(--border2)');this.style.borderColor='var(--accent)'">
+            <input type="radio" name="payment_method" value="{{ method }}" style="accent-color:var(--accent);" {% if loop.first %}checked{% endif %}/>
+            <i class="{{ icon }}" style="color:var(--accent);width:18px;text-align:center;"></i>
+            <span style="font-weight:600;font-size:.88rem;">{{ label }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+      <hr class="divider"/>
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+        <span class="text-muted">Base Fare</span><span class="fw-bold">₹{{ "{:,.0f}".format(booking.fare_amount) }}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+        <span class="text-muted">GST (18%)</span><span class="fw-bold">₹{{ "{:,.0f}".format(booking.taxes) }}</span>
+      </div>
+      <hr class="divider"/>
+      <div style="display:flex;justify-content:space-between;margin-bottom:20px;">
+        <span class="fw-bold">Total Due</span>
+        <span class="fw-bold text-green" style="font-size:1.3rem;">₹{{ "{:,.0f}".format(booking.total_amount) }}</span>
+      </div>
+      <button type="submit" class="btn btn-primary w-100" style="justify-content:center;padding:13px;font-size:1rem;">
+        <i class="fas fa-lock"></i> Pay ₹{{ "{:,.0f}".format(booking.total_amount) }}
+      </button>
+    </form>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">Booking Summary</div></div>
+    <div class="detail-row">
+      <div class="detail-item"><div class="detail-label">PNR</div><div class="detail-value fw-display" style="font-size:1.2rem;letter-spacing:2px;">{{ booking.pnr }}</div></div>
+      <div class="detail-item"><div class="detail-label">Status</div><div class="detail-value"><span class="badge badge-{{ booking.status }}">{{ booking.status|title }}</span></div></div>
+    </div>
+    <hr class="divider"/>
+    <div class="detail-row">
+      <div class="detail-item"><div class="detail-label">Passenger</div><div class="detail-value">{{ booking.passenger.full_name }}</div></div>
+      <div class="detail-item"><div class="detail-label">Class</div><div class="detail-value">{{ booking.cabin_class|title }}</div></div>
+      <div class="detail-item"><div class="detail-label">Seat</div><div class="detail-value">{{ booking.seat_number or '—' }}</div></div>
+    </div>
+    <hr class="divider"/>
+    <div class="flight-route" style="justify-content:center;margin:12px 0;">
+      <div style="text-align:center;">
+        <div class="route-code" style="font-size:1.5rem;">{{ booking.flight.route.origin_code }}</div>
+        <div class="fw-bold text-accent">{{ booking.flight.departure_time.strftime('%H:%M') }}</div>
+      </div>
+      <div style="flex:1;text-align:center;"><i class="fas fa-plane" style="color:var(--accent);"></i></div>
+      <div style="text-align:center;">
+        <div class="route-code" style="font-size:1.5rem;">{{ booking.flight.route.destination_code }}</div>
+        <div class="fw-bold text-accent">{{ booking.flight.arrival_time.strftime('%H:%M') }}</div>
+      </div>
+    </div>
+    <div style="text-align:center;font-size:.78rem;color:var(--text3);">{{ booking.flight.departure_time.strftime('%d %b %Y') }} · {{ booking.flight.flight_number }}</div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "customer/base.html" %}
+{% block title %}My Bookings{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="section-head">
+    <div>
+      <div class="section-title">My Bookings</div>
+      <div class="section-sub">All your flight bookings</div>
+    </div>
+    <a href="{{ url_for('customer.search') }}" class="btn btn-sky btn-sm"><i class="fas fa-plus"></i> New Booking</a>
+  </div>
+
+  <!-- Status filter -->
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;">
+    {% for s in [('','All'),('confirmed','Confirmed'),('cancelled','Cancelled'),('checked_in','Checked In')] %}
+    <a href="{{ url_for('customer.my_bookings', status=s[0]) }}"
+       class="btn btn-sm {% if status_filter==s[0] %}btn-sky{% else %}btn-outline{% endif %}">
+      {{ s[1] }}
+    </a>
+    {% endfor %}
+  </div>
+
+  {% if bookings %}
+  {% for b in bookings %}
+  <div class="flight-card" style="margin-bottom:14px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;">
+      <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
+        <div style="text-align:center;">
+          <div style="font-size:1.5rem;font-weight:800;">{{ b.flight.route.origin_code }}</div>
+          <div style="font-size:.72rem;color:var(--ink3);">{{ b.flight.departure_time.strftime('%H:%M') }}</div>
+        </div>
+        <div style="text-align:center;color:var(--muted);">
+          <i class="fas fa-plane" style="color:var(--sky);"></i>
+          <div style="height:1px;background:var(--border);margin:5px 16px;width:60px;"></div>
+          <div style="font-size:.68rem;">{{ b.flight.route.duration_min // 60 }}h {{ b.flight.route.duration_min % 60 }}m</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:1.5rem;font-weight:800;">{{ b.flight.route.destination_code }}</div>
+          <div style="font-size:.72rem;color:var(--ink3);">{{ b.flight.arrival_time.strftime('%H:%M') }}</div>
+        </div>
+        <div style="margin-left:8px;">
+          <div style="font-weight:700;">{{ b.flight.flight_number }}</div>
+          <div style="font-size:.78rem;color:var(--ink3);">{{ b.flight.departure_time.strftime('%d %b %Y') }}</div>
+          <div style="font-size:.78rem;color:var(--ink3);">{{ b.cabin_class|title }}{% if b.seat_number %} · Seat {{ b.seat_number }}{% endif %}</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div style="text-align:right;">
+          <div style="font-size:.68rem;color:var(--ink3);">PNR</div>
+          <div style="font-weight:800;letter-spacing:1px;font-size:.95rem;">{{ b.pnr }}</div>
+          <div style="font-weight:800;color:var(--green);">₹{{ "{:,.0f}".format(b.total_amount) }}</div>
+        </div>
+        <span class="badge badge-{{ b.status }}">{{ b.status|replace('_',' ')|title }}</span>
+        <a href="{{ url_for('customer.booking_detail', booking_id=b.id) }}" class="btn btn-outline btn-sm">
+          <i class="fas fa-eye"></i> View
+        </a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+  {% else %}
+  <div style="text-align:center;padding:60px 20px;color:var(--ink3);">
+    <i class="fas fa-ticket-slash" style="font-size:3rem;opacity:.3;display:block;margin-bottom:16px;"></i>
+    <div style="font-size:1.1rem;font-weight:700;margin-bottom:8px;">No bookings yet</div>
+    <p style="margin-bottom:20px;">Start your journey by searching for flights.</p>
+    <a href="{{ url_for('customer.search') }}" class="btn btn-sky">Search Flights</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,159 @@
+{% extends "customer/base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<div class="page">
+
+  <!-- Hero -->
+  <div style="background:linear-gradient(135deg,#0ea5e9 0%,#7c3aed 100%);border-radius:20px;padding:40px 36px;margin-bottom:28px;color:#fff;position:relative;overflow:hidden;">
+    <div style="position:absolute;right:-20px;top:-20px;font-size:9rem;opacity:.07;"><i class="fas fa-plane"></i></div>
+    <div style="font-size:.8rem;font-weight:700;letter-spacing:1.5px;opacity:.8;margin-bottom:6px;">WELCOME BACK</div>
+    <h1 style="font-size:1.9rem;font-weight:800;margin-bottom:4px;">
+      {{ passenger.first_name if passenger else current_user.username }} ✈️
+    </h1>
+    {% if passenger %}
+    <div style="display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap;">
+      <div style="background:rgba(255,255,255,.15);padding:6px 14px;border-radius:20px;font-size:.82rem;font-weight:600;">
+        <i class="fas fa-id-card"></i> {{ passenger.frequent_flyer_id }}
+      </div>
+      <div style="background:rgba(255,255,255,.15);padding:6px 14px;border-radius:20px;font-size:.82rem;font-weight:600;">
+        <i class="fas fa-star"></i> {{ passenger.frequent_flyer_tier|title }} Member
+      </div>
+      <div style="background:rgba(255,255,255,.15);padding:6px 14px;border-radius:20px;font-size:.82rem;font-weight:600;">
+        <i class="fas fa-plane-circle-check"></i> {{ "{:,}".format(passenger.miles_earned) }} Miles
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Quick Search -->
+  <div class="card" style="margin-bottom:28px;">
+    <div class="card-title"><i class="fas fa-magnifying-glass" style="color:var(--sky);"></i> Quick Flight Search</div>
+    <form method="POST" action="{{ url_for('customer.search') }}">
+      <div class="form-row">
+        <div class="form-group">
+          <label>From</label>
+          <div class="input-icon">
+            <i class="fas fa-plane-departure"></i>
+            <input type="text" name="origin" class="form-control" placeholder="City or code (e.g. BOM)" required/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>To</label>
+          <div class="input-icon">
+            <i class="fas fa-plane-arrival"></i>
+            <input type="text" name="destination" class="form-control" placeholder="City or code (e.g. DEL)" required/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" name="date" class="form-control" value="{{ now().strftime('%Y-%m-%d') }}" required/>
+        </div>
+        <div class="form-group">
+          <label>Class</label>
+          <select name="cabin" class="form-control">
+            <option value="economy">Economy</option>
+            <option value="business">Business</option>
+            <option value="first">First Class</option>
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-sky btn-lg" style="margin-top:4px;">
+        <i class="fas fa-search"></i> Search Flights
+      </button>
+    </form>
+  </div>
+
+  <!-- Stats -->
+  {% if passenger %}
+  <div class="stat-row">
+    <div class="stat-card">
+      <div class="stat-icon" style="color:var(--sky);"><i class="fas fa-ticket"></i></div>
+      <div class="stat-label">Total Bookings</div>
+      <div class="stat-value">{{ recent_bookings|length }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="color:var(--green);"><i class="fas fa-plane-circle-check"></i></div>
+      <div class="stat-label">Miles Earned</div>
+      <div class="stat-value">{{ "{:,}".format(passenger.miles_earned) }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="color:#7c3aed;"><i class="fas fa-star"></i></div>
+      <div class="stat-label">Loyalty Tier</div>
+      <div class="stat-value" style="font-size:1.1rem;">{{ passenger.frequent_flyer_tier|title }}</div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Recent Bookings -->
+  {% if recent_bookings %}
+  <div class="section-head">
+    <div>
+      <div class="section-title">Recent Bookings</div>
+      <div class="section-sub">Your last {{ recent_bookings|length }} booking(s)</div>
+    </div>
+    <a href="{{ url_for('customer.my_bookings') }}" class="btn btn-outline btn-sm">View All</a>
+  </div>
+  {% for b in recent_bookings %}
+  <div class="flight-card" style="cursor:pointer;" onclick="window.location='{{ url_for('customer.booking_detail', booking_id=b.id) }}'">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div style="display:flex;align-items:center;gap:16px;">
+        <div style="text-align:center;">
+          <div style="font-size:1.4rem;font-weight:800;">{{ b.flight.route.origin_code }}</div>
+          <div style="font-size:.72rem;color:var(--ink3);">{{ b.flight.departure_time.strftime('%H:%M') }}</div>
+        </div>
+        <div style="text-align:center;color:var(--muted);">
+          <i class="fas fa-plane" style="color:var(--sky);font-size:.9rem;"></i>
+          <div style="height:1px;background:var(--border);margin:5px 12px;"></div>
+          <div style="font-size:.68rem;">{{ b.flight.route.duration_min // 60 }}h {{ b.flight.route.duration_min % 60 }}m</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:1.4rem;font-weight:800;">{{ b.flight.route.destination_code }}</div>
+          <div style="font-size:.72rem;color:var(--ink3);">{{ b.flight.arrival_time.strftime('%H:%M') }}</div>
+        </div>
+        <div style="margin-left:16px;">
+          <div style="font-size:.8rem;color:var(--ink3);">{{ b.flight.departure_time.strftime('%d %b %Y') }}</div>
+          <div style="font-weight:700;margin-top:2px;">{{ b.flight.flight_number }}</div>
+          <div style="font-size:.78rem;color:var(--ink3);">{{ b.cabin_class|title }}</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="text-align:right;">
+          <div style="font-size:.7rem;color:var(--ink3);">PNR</div>
+          <div style="font-weight:800;letter-spacing:1px;">{{ b.pnr }}</div>
+          <div style="font-size:.9rem;font-weight:700;color:var(--green);margin-top:2px;">₹{{ "{:,.0f}".format(b.total_amount) }}</div>
+        </div>
+        <span class="badge badge-{{ b.status }}">{{ b.status|title }}</span>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  <!-- Popular Routes -->
+  <div class="section-head" style="margin-top:32px;">
+    <div>
+      <div class="section-title">Popular Routes</div>
+      <div class="section-sub">Explore our most popular destinations</div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;">
+    {% for r in popular_routes %}
+    <a href="{{ url_for('customer.search') }}" class="flight-card" style="display:block;text-decoration:none;">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <div style="font-size:1.1rem;font-weight:800;">{{ r.origin_code }} <span style="color:var(--sky);font-size:.9rem;">→</span> {{ r.destination_code }}</div>
+          <div style="font-size:.78rem;color:var(--ink3);margin-top:2px;">{{ r.origin }} → {{ r.destination }}</div>
+          <div style="font-size:.75rem;color:var(--muted);margin-top:2px;">{{ r.duration_min // 60 }}h {{ r.duration_min % 60 }}m · {{ r.distance_km }} km</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:.7rem;color:var(--ink3);">from</div>
+          <div style="font-size:1.1rem;font-weight:800;color:var(--green);">₹{{ "{:,.0f}".format(r.base_fare) }}</div>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

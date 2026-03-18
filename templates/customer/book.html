@@ -1,0 +1,155 @@
+{% extends "customer/base.html" %}
+{% block title %}Book Flight{% endblock %}
+
+{% block content %}
+<div class="page-sm">
+  <div style="margin-bottom:24px;">
+    <a href="{{ url_for('customer.search') }}" style="color:var(--sky2);font-size:.85rem;font-weight:600;">
+      <i class="fas fa-arrow-left"></i> Back to Search
+    </a>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 380px;gap:24px;align-items:start;"
+       class="book-grid">
+
+    <!-- Left: booking form -->
+    <div>
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-title"><i class="fas fa-chair" style="color:var(--sky);"></i> Seat & Class</div>
+        <form method="POST" id="bookForm">
+          <div class="form-group">
+            <label>Cabin Class</label>
+            <select name="cabin_class" class="form-control" id="cabinSelect" onchange="updateFare(this.value)">
+              {% if flight.economy_fare %}
+              <option value="economy" {% if cabin=='economy' %}selected{% endif %}>
+                Economy — ₹{{ "{:,.0f}".format(flight.economy_fare) }}
+              </option>
+              {% endif %}
+              {% if flight.business_fare %}
+              <option value="business" {% if cabin=='business' %}selected{% endif %}>
+                Business — ₹{{ "{:,.0f}".format(flight.business_fare) }}
+              </option>
+              {% endif %}
+              {% if flight.first_fare %}
+              <option value="first" {% if cabin=='first' %}selected{% endif %}>
+                First Class — ₹{{ "{:,.0f}".format(flight.first_fare) }}
+              </option>
+              {% endif %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Preferred Seat <span style="color:var(--muted);font-weight:400;">(optional)</span></label>
+            <input type="text" name="seat_number" class="form-control" placeholder="e.g. 12A, 24F"/>
+          </div>
+          <div class="form-group">
+            <label>Special Requests <span style="color:var(--muted);font-weight:400;">(optional)</span></label>
+            <textarea name="special_requests" class="form-control" rows="2"
+                      placeholder="Wheelchair assistance, vegetarian meal, extra legroom..."></textarea>
+          </div>
+        </form>
+      </div>
+
+      <!-- Passenger info (read-only) -->
+      <div class="card">
+        <div class="card-title"><i class="fas fa-user-check" style="color:var(--sky);"></i> Passenger Details</div>
+        <div class="detail-grid">
+          <div class="dl"><div class="dl-label">Name</div><div class="dl-value">{{ passenger.full_name }}</div></div>
+          <div class="dl"><div class="dl-label">Email</div><div class="dl-value" style="font-size:.83rem;">{{ passenger.email }}</div></div>
+          <div class="dl"><div class="dl-label">Phone</div><div class="dl-value">{{ passenger.phone or '—' }}</div></div>
+          <div class="dl"><div class="dl-label">Passport</div><div class="dl-value">{{ passenger.passport_number or '—' }}</div></div>
+          <div class="dl"><div class="dl-label">FF ID</div><div class="dl-value">{{ passenger.frequent_flyer_id }}</div></div>
+          <div class="dl"><div class="dl-label">Tier</div>
+            <div class="dl-value"><span class="badge badge-{{ passenger.frequent_flyer_tier }}">{{ passenger.frequent_flyer_tier|title }}</span></div>
+          </div>
+        </div>
+        <p style="font-size:.75rem;color:var(--muted);margin-top:12px;">
+          <i class="fas fa-circle-info"></i>
+          Need to update details? <a href="{{ url_for('customer.profile') }}" style="color:var(--sky2);">Edit Profile</a>
+        </p>
+      </div>
+    </div>
+
+    <!-- Right: fare summary + confirm -->
+    <div>
+      <!-- Flight summary -->
+      <div class="card" style="margin-bottom:16px;">
+        <div style="background:linear-gradient(135deg,#0ea5e9,#7c3aed);border-radius:10px;padding:16px;color:#fff;margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+            <div>
+              <div style="font-size:1.6rem;font-weight:800;">{{ flight.route.origin_code }}</div>
+              <div style="font-size:.75rem;opacity:.8;">{{ flight.route.origin }}</div>
+              <div style="font-size:.95rem;font-weight:700;margin-top:4px;">{{ flight.departure_time.strftime('%H:%M') }}</div>
+            </div>
+            <div style="text-align:center;padding-top:6px;">
+              <i class="fas fa-plane" style="font-size:1.1rem;"></i>
+              <div style="font-size:.68rem;opacity:.7;margin-top:3px;">{{ flight.route.duration_min // 60 }}h {{ flight.route.duration_min % 60 }}m</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:1.6rem;font-weight:800;">{{ flight.route.destination_code }}</div>
+              <div style="font-size:.75rem;opacity:.8;">{{ flight.route.destination }}</div>
+              <div style="font-size:.95rem;font-weight:700;margin-top:4px;">{{ flight.arrival_time.strftime('%H:%M') }}</div>
+            </div>
+          </div>
+        </div>
+        <div class="detail-grid" style="grid-template-columns:repeat(2,1fr);">
+          <div class="dl"><div class="dl-label">Flight</div><div class="dl-value">{{ flight.flight_number }}</div></div>
+          <div class="dl"><div class="dl-label">Date</div><div class="dl-value">{{ flight.departure_time.strftime('%d %b %Y') }}</div></div>
+          <div class="dl"><div class="dl-label">Aircraft</div><div class="dl-value" style="font-size:.8rem;">{{ flight.aircraft.model }}</div></div>
+          <div class="dl"><div class="dl-label">Gate</div><div class="dl-value">{{ flight.gate or 'TBD' }}</div></div>
+        </div>
+      </div>
+
+      <!-- Fare breakdown -->
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title">Fare Summary</div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+          <span style="color:var(--ink3);">Base Fare</span>
+          <span style="font-weight:700;" id="baseFare">₹{{ "{:,.0f}".format(fare) }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+          <span style="color:var(--ink3);">GST (18%)</span>
+          <span style="font-weight:700;" id="taxAmt">₹{{ "{:,.0f}".format(fare * 0.18) }}</span>
+        </div>
+        <hr class="div"/>
+        <div style="display:flex;justify-content:space-between;">
+          <span style="font-weight:800;font-size:1rem;">Total</span>
+          <span style="font-weight:800;font-size:1.15rem;color:var(--green);" id="totalAmt">₹{{ "{:,.0f}".format(fare * 1.18) }}</span>
+        </div>
+        <p style="font-size:.72rem;color:var(--muted);margin-top:8px;">
+          <i class="fas fa-shield-halved"></i> Secure booking · Instant confirmation
+        </p>
+      </div>
+
+      <button type="submit" form="bookForm" class="btn btn-sky btn-lg w-full">
+        <i class="fas fa-check-circle"></i> Confirm Booking
+      </button>
+      <p style="font-size:.72rem;color:var(--muted);text-align:center;margin-top:10px;">
+        By confirming you agree to our cancellation policy.
+      </p>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const fares = {
+  economy:  {{ flight.economy_fare  or 0 }},
+  business: {{ flight.business_fare or 0 }},
+  first:    {{ flight.first_fare    or 0 }},
+};
+function updateFare(cabin) {
+  const b = fares[cabin] || 0;
+  const t = b * 0.18;
+  document.getElementById('baseFare').textContent  = '₹' + Math.round(b).toLocaleString('en-IN');
+  document.getElementById('taxAmt').textContent    = '₹' + Math.round(t).toLocaleString('en-IN');
+  document.getElementById('totalAmt').textContent  = '₹' + Math.round(b+t).toLocaleString('en-IN');
+}
+</script>
+<style>
+@media (max-width: 800px) {
+  .book-grid { grid-template-columns: 1fr !important; }
+}
+</style>
+{% endblock %}

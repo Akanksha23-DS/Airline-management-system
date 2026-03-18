@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}{{ flight.flight_number }}{% endblock %}
+{% block page_title %}Flight Details{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>{{ flight.flight_number }} &nbsp;<span class="badge badge-{{ flight.status }}" style="font-size:.8rem;vertical-align:middle;">{{ flight.status|replace('_',' ')|title }}</span></h1>
+    <p>{{ flight.route.origin }} → {{ flight.route.destination }}</p>
+  </div>
+  <div class="page-header-actions">
+    <a href="{{ url_for('flight.index') }}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Back</a>
+  </div>
+</div>
+
+<div class="grid-2" style="margin-bottom:24px;">
+  <!-- Flight Info -->
+  <div class="card">
+    <div class="card-header"><div class="card-title">Flight Information</div></div>
+    <div class="detail-row">
+      <div class="detail-item">
+        <div class="detail-label">Flight No.</div>
+        <div class="detail-value fw-display" style="font-size:1.2rem;">{{ flight.flight_number }}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Aircraft</div>
+        <div class="detail-value">{{ flight.aircraft.registration }}</div>
+        <div style="font-size:.75rem;color:var(--text3);">{{ flight.aircraft.model }}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Gate / Terminal</div>
+        <div class="detail-value">{{ flight.gate or 'TBD' }} / T{{ flight.terminal or '?' }}</div>
+      </div>
+    </div>
+
+    <hr class="divider"/>
+
+    <div class="flight-route" style="margin-bottom:20px;justify-content:center;">
+      <div style="text-align:center;">
+        <div class="route-code" style="font-size:2.2rem;">{{ flight.route.origin_code }}</div>
+        <div style="font-size:.8rem;color:var(--text2);">{{ flight.route.origin }}</div>
+        <div class="fw-bold text-accent" style="margin-top:6px;">{{ flight.departure_time.strftime('%H:%M') }}</div>
+        <div style="font-size:.72rem;color:var(--text3);">{{ flight.departure_time.strftime('%d %b %Y') }}</div>
+      </div>
+      <div style="flex:1;text-align:center;color:var(--text3);">
+        <i class="fas fa-plane" style="font-size:1.4rem;color:var(--accent);"></i>
+        <div style="font-size:.72rem;margin-top:4px;">{{ flight.route.duration_min // 60 }}h {{ flight.route.duration_min % 60 }}m</div>
+        <div style="height:1px;background:var(--border2);margin:8px 20px;"></div>
+        <div style="font-size:.72rem;">{{ flight.route.distance_km }} km</div>
+      </div>
+      <div style="text-align:center;">
+        <div class="route-code" style="font-size:2.2rem;">{{ flight.route.destination_code }}</div>
+        <div style="font-size:.8rem;color:var(--text2);">{{ flight.route.destination }}</div>
+        <div class="fw-bold text-accent" style="margin-top:6px;">{{ flight.arrival_time.strftime('%H:%M') }}</div>
+        <div style="font-size:.72rem;color:var(--text3);">{{ flight.arrival_time.strftime('%d %b %Y') }}</div>
+      </div>
+    </div>
+
+    <div class="detail-row">
+      <div class="detail-item">
+        <div class="detail-label">Economy Fare</div>
+        <div class="detail-value text-green">₹{{ "{:,.0f}".format(flight.economy_fare or 0) }}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Business Fare</div>
+        <div class="detail-value text-accent">₹{{ "{:,.0f}".format(flight.business_fare or 0) }}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">First Fare</div>
+        <div class="detail-value" style="color:gold;">₹{{ "{:,.0f}".format(flight.first_fare or 0) }}</div>
+      </div>
+    </div>
+
+    {% if flight.delay_minutes > 0 %}
+    <div class="info-box mt-4" style="border-color:rgba(255,171,0,.3);">
+      <span style="color:var(--amber);font-weight:600;"><i class="fas fa-triangle-exclamation"></i> Delayed by {{ flight.delay_minutes }} minutes</span>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Update Status -->
+  <div class="card">
+    <div class="card-header"><div class="card-title">Update Status</div></div>
+    <form method="POST" action="{{ url_for('flight.update_status', flight_id=flight.id) }}">
+      <div class="form-group">
+        <label>Status</label>
+        <select name="status" class="form-control">
+          {% for s in ['scheduled','on_time','boarding','departed','arrived','delayed','cancelled'] %}
+          <option value="{{ s }}" {% if flight.status == s %}selected{% endif %}>{{ s|replace('_',' ')|title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Delay (minutes)</label>
+        <input type="number" name="delay_minutes" class="form-control" value="{{ flight.delay_minutes }}" min="0"/>
+      </div>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-floppy-disk"></i> Update Status</button>
+    </form>
+
+    <hr class="divider"/>
+
+    <div class="card-header" style="margin-bottom:12px;"><div class="card-title">Quick Actions</div></div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="{{ url_for('reservation.search') }}" class="btn btn-success btn-sm">
+        <i class="fas fa-plus"></i> Add Booking
+      </a>
+      <a href="{{ url_for('crew.assign') }}" class="btn btn-outline btn-sm">
+        <i class="fas fa-user-tie"></i> Assign Crew
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Bookings for this flight -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">Passenger Bookings</div>
+    <span class="badge badge-confirmed">{{ bookings|length }} bookings</span>
+  </div>
+  {% if bookings %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>PNR</th><th>Passenger</th><th>Class</th><th>Seat</th><th>Amount</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for b in bookings %}
+        <tr>
+          <td><span class="tag">{{ b.pnr }}</span></td>
+          <td>{{ b.passenger.full_name }}</td>
+          <td>{{ b.cabin_class|title }}</td>
+          <td>{{ b.seat_number or '–' }}</td>
+          <td>₹{{ "{:,.0f}".format(b.total_amount) }}</td>
+          <td><span class="badge badge-{{ b.status }}">{{ b.status|title }}</span></td>
+          <td>
+            <a href="{{ url_for('reservation.booking_detail', booking_id=b.id) }}" class="btn btn-outline btn-sm">
+              <i class="fas fa-eye"></i>
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><i class="fas fa-ticket-slash"></i><p>No bookings yet for this flight.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

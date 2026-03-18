@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Boarding Pass{% endblock %}
+{% block page_title %}Boarding Pass{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left"><h1>Boarding Pass</h1></div>
+  <div class="page-header-actions">
+    <button onclick="window.print()" class="btn btn-outline"><i class="fas fa-print"></i> Print</button>
+    <a href="{{ url_for('reservation.booking_detail', booking_id=booking.id) }}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Back</a>
+  </div>
+</div>
+
+<div class="boarding-pass">
+  <div class="bp-header">
+    <div>
+      <div class="bp-airline">✈ SkyWays</div>
+      <div class="bp-flight-no">Boarding Pass — {{ booking.cabin_class|upper }}</div>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-size:.72rem;color:rgba(255,255,255,.7);letter-spacing:1px;">PNR</div>
+      <div style="font-family:var(--font-display);font-size:1.4rem;font-weight:800;letter-spacing:3px;color:#fff;">{{ booking.pnr }}</div>
+    </div>
+  </div>
+
+  <div class="bp-route-section">
+    <div class="bp-airport">
+      <div class="bp-code">{{ booking.flight.route.origin_code }}</div>
+      <div class="bp-city">{{ booking.flight.route.origin }}</div>
+      <div class="bp-time">{{ booking.flight.departure_time.strftime('%H:%M') }}</div>
+    </div>
+    <div class="bp-middle">
+      <div class="bp-plane-icon"><i class="fas fa-plane"></i></div>
+      <div style="font-size:.65rem;color:var(--text3);">{{ booking.flight.route.duration_min // 60 }}h {{ booking.flight.route.duration_min % 60 }}m</div>
+    </div>
+    <div class="bp-airport">
+      <div class="bp-code">{{ booking.flight.route.destination_code }}</div>
+      <div class="bp-city">{{ booking.flight.route.destination }}</div>
+      <div class="bp-time">{{ booking.flight.arrival_time.strftime('%H:%M') }}</div>
+    </div>
+  </div>
+
+  <hr class="bp-divider"/>
+
+  <div class="bp-details">
+    <div class="bp-detail-item">
+      <div class="bp-detail-label">Passenger</div>
+      <div class="bp-detail-value" style="font-size:.9rem;">{{ booking.passenger.full_name }}</div>
+    </div>
+    <div class="bp-detail-item">
+      <div class="bp-detail-label">Flight</div>
+      <div class="bp-detail-value">{{ booking.flight.flight_number }}</div>
+    </div>
+    <div class="bp-detail-item">
+      <div class="bp-detail-label">Date</div>
+      <div class="bp-detail-value" style="font-size:.88rem;">{{ booking.flight.departure_time.strftime('%d %b %Y') }}</div>
+    </div>
+    <div class="bp-detail-item">
+      <div class="bp-detail-label">Seat</div>
+      <div class="bp-detail-value" style="font-size:1.4rem;color:var(--accent);">{{ booking.seat_number or '–' }}</div>
+    </div>
+    <div class="bp-detail-item">
+      <div class="bp-detail-label">Gate</div>
+      <div class="bp-detail-value">{{ booking.flight.gate or '—' }}</div>
+    </div>
+    <div class="bp-detail-item">
+      <div class="bp-detail-label">Terminal</div>
+      <div class="bp-detail-value">T{{ booking.flight.terminal or '?' }}</div>
+    </div>
+    <div class="bp-detail-item">
+      <div class="bp-detail-label">Class</div>
+      <div class="bp-detail-value">{{ booking.cabin_class|upper }}</div>
+    </div>
+    <div class="bp-detail-item">
+      <div class="bp-detail-label">Boarding</div>
+      <div class="bp-detail-value">
+        {% set dep = booking.flight.departure_time %}
+        {{ (dep.hour * 60 + dep.minute - 30) // 60 }}:{{ "{:02d}".format((dep.minute - 30) % 60) }}
+      </div>
+    </div>
+  </div>
+
+  <div class="bp-barcode">
+    <div class="barcode-lines" id="barcodeContainer"></div>
+  </div>
+</div>
+
+<div style="text-align:center;margin-top:16px;color:var(--text3);font-size:.78rem;">
+  Please arrive at the gate at least 30 minutes before departure. This boarding pass is valid only with a valid photo ID.
+</div>
+{% endblock %}

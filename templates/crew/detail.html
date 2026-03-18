@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ member.full_name }}{% endblock %}
+{% block page_title %}Crew Detail{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>{{ member.full_name }}</h1>
+    <p>{{ member.role }} · {{ member.employee_id }}</p>
+  </div>
+  <a href="{{ url_for('crew.index') }}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Back</a>
+</div>
+<div class="grid-2" style="margin-bottom:24px;">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Profile</div>
+      <span class="badge badge-{{ member.status }}">{{ member.status|replace('_',' ')|title }}</span>
+    </div>
+    <div class="detail-row">
+      <div class="detail-item"><div class="detail-label">Employee ID</div><div class="detail-value">{{ member.employee_id }}</div></div>
+      <div class="detail-item"><div class="detail-label">Role</div><div class="detail-value">{{ member.role }}</div></div>
+      <div class="detail-item"><div class="detail-label">Base Airport</div><div class="detail-value">{{ member.base_airport or '—' }}</div></div>
+    </div>
+    <hr class="divider"/>
+    <div class="detail-row">
+      <div class="detail-item"><div class="detail-label">Email</div><div class="detail-value">{{ member.email or '—' }}</div></div>
+      <div class="detail-item"><div class="detail-label">Phone</div><div class="detail-value">{{ member.phone or '—' }}</div></div>
+    </div>
+    <hr class="divider"/>
+    <div class="detail-row">
+      <div class="detail-item"><div class="detail-label">License</div><div class="detail-value">{{ member.license_number or '—' }}</div></div>
+      <div class="detail-item"><div class="detail-label">Expires</div>
+        <div class="detail-value {% if member.license_expiry and member.license_expiry.year <= 2026 %}text-amber{% endif %}">
+          {{ member.license_expiry.strftime('%d %b %Y') if member.license_expiry else '—' }}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">Flight Assignments ({{ assignments|length }})</div></div>
+    {% if assignments %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Flight</th><th>Duty Role</th><th>Assigned</th></tr></thead>
+        <tbody>
+          {% for a in assignments[:10] %}
+          <tr>
+            <td><a href="{{ url_for('flight.detail', flight_id=a.flight_id) }}" style="color:var(--accent);text-decoration:none;">{{ a.flight.flight_number }}</a></td>
+            <td>{{ a.duty_role }}</td>
+            <td style="font-size:.8rem;color:var(--text2);">{{ a.assigned_at.strftime('%d %b %Y') }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><i class="fas fa-calendar-xmark"></i><p>No assignments yet.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

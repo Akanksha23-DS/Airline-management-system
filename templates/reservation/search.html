@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Search Flights{% endblock %}
+{% block page_title %}Reservation & Booking{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>Search Flights</h1>
+    <p>Search for available flights and make bookings.</p>
+  </div>
+  <a href="{{ url_for('reservation.bookings') }}" class="btn btn-outline"><i class="fas fa-list"></i> All Bookings</a>
+</div>
+
+<!-- Search Form -->
+<div class="card" style="margin-bottom:24px;">
+  <div class="card-header"><div class="card-title"><i class="fas fa-magnifying-glass text-accent"></i> &nbsp;Flight Search</div></div>
+  <form method="POST">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Origin (City or Code)</label>
+        <div style="position:relative;">
+          <i class="fas fa-plane-departure" style="position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--text3);"></i>
+          <input type="text" name="origin" class="form-control" style="padding-left:36px;" placeholder="e.g. BOM or Mumbai" required/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Destination (City or Code)</label>
+        <div style="position:relative;">
+          <i class="fas fa-plane-arrival" style="position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--text3);"></i>
+          <input type="text" name="destination" class="form-control" style="padding-left:36px;" placeholder="e.g. DEL or Delhi" required/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Travel Date</label>
+        <input type="date" name="date" class="form-control" value="{{ today }}" required/>
+      </div>
+      <div class="form-group">
+        <label>Cabin Class</label>
+        <select name="cabin" class="form-control">
+          <option value="economy">Economy</option>
+          <option value="business">Business</option>
+          <option value="first">First Class</option>
+        </select>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Search Flights</button>
+  </form>
+</div>
+
+<!-- Available Routes Reference -->
+<div class="card" style="margin-bottom:24px;">
+  <div class="card-header"><div class="card-title">Available Routes</div></div>
+  <div class="d-flex flex-wrap gap-2">
+    {% for r in routes %}
+    <span class="tag" style="padding:6px 12px;">{{ r.origin_code }} → {{ r.destination_code }} (₹{{ "{:,.0f}".format(r.base_fare) }})</span>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Search Results -->
+{% if flights %}
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">{{ flights|length }} Flight(s) Found</div>
+  </div>
+  {% for f in flights %}
+  <div class="info-box" style="margin-bottom:12px;border-radius:14px;padding:20px;">
+    <div class="d-flex align-center justify-between flex-wrap gap-2">
+      <div>
+        <div style="font-size:.72rem;color:var(--text3);margin-bottom:4px;">{{ f.departure_time.strftime('%d %b %Y') }}</div>
+        <div class="flight-route" style="margin-bottom:8px;">
+          <div style="text-align:center;">
+            <div class="route-code" style="font-size:1.6rem;">{{ f.route.origin_code }}</div>
+            <div style="font-size:.8rem;color:var(--text2);">{{ f.route.origin }}</div>
+            <div class="text-accent fw-bold">{{ f.departure_time.strftime('%H:%M') }}</div>
+          </div>
+          <div style="flex:1;text-align:center;padding:0 16px;">
+            <i class="fas fa-plane" style="color:var(--accent);font-size:1.1rem;"></i>
+            <div style="font-size:.72rem;color:var(--text3);margin-top:4px;">
+              {{ f.route.duration_min // 60 }}h {{ f.route.duration_min % 60 }}m
+            </div>
+            <div style="height:1px;background:var(--border2);margin:6px 0;"></div>
+            <div class="badge badge-{{ f.status }}">{{ f.status|title }}</div>
+          </div>
+          <div style="text-align:center;">
+            <div class="route-code" style="font-size:1.6rem;">{{ f.route.destination_code }}</div>
+            <div style="font-size:.8rem;color:var(--text2);">{{ f.route.destination }}</div>
+            <div class="text-accent fw-bold">{{ f.arrival_time.strftime('%H:%M') }}</div>
+          </div>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+          <span class="tag">{{ f.flight_number }}</span>
+          <span class="tag">{{ f.aircraft.model }}</span>
+          <span class="tag">Gate {{ f.gate }}</span>
+        </div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:.72rem;color:var(--text3);margin-bottom:6px;">FROM</div>
+        <div style="font-size:1.5rem;font-weight:800;font-family:var(--font-display);color:var(--green);">
+          ₹{{ "{:,.0f}".format(f.economy_fare or 0) }}
+        </div>
+        <div style="font-size:.72rem;color:var(--text3);margin-bottom:12px;">Economy · +18% GST</div>
+        <div class="d-flex gap-2 flex-wrap justify-content:flex-end;">
+          <a href="{{ url_for('reservation.book', flight_id=f.id, cabin='economy') }}" class="btn btn-success btn-sm">Economy</a>
+          <a href="{{ url_for('reservation.book', flight_id=f.id, cabin='business') }}" class="btn btn-outline btn-sm">Business</a>
+          {% if f.first_fare %}
+          <a href="{{ url_for('reservation.book', flight_id=f.id, cabin='first') }}" class="btn btn-outline btn-sm" style="border-color:gold;color:gold;">First</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

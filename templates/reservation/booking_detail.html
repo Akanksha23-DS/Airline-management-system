@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Booking {{ booking.pnr }}{% endblock %}
+{% block page_title %}Booking Detail{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>Booking <span class="text-accent">{{ booking.pnr }}</span></h1>
+    <p>{{ booking.passenger.full_name }} · {{ booking.flight.route.origin }} → {{ booking.flight.route.destination }}</p>
+  </div>
+  <div class="page-header-actions">
+    <a href="{{ url_for('reservation.bookings') }}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Back</a>
+    {% if booking.status == 'confirmed' %}
+    <a href="{{ url_for('ticketing.boarding_pass', booking_id=booking.id) }}" class="btn btn-primary">
+      <i class="fas fa-id-card"></i> Boarding Pass
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid-2" style="margin-bottom:24px;">
+  <!-- Booking Info -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Booking Information</div>
+      <span class="badge badge-{{ booking.status }}">{{ booking.status|title }}</span>
+    </div>
+    <div class="detail-row">
+      <div class="detail-item"><div class="detail-label">PNR</div><div class="detail-value fw-display" style="font-size:1.3rem;letter-spacing:2px;">{{ booking.pnr }}</div></div>
+      <div class="detail-item"><div class="detail-label">Class</div><div class="detail-value">{{ booking.cabin_class|title }}</div></div>
+      <div class="detail-item"><div class="detail-label">Seat</div><div class="detail-value">{{ booking.seat_number or '—' }}</div></div>
+    </div>
+    <hr class="divider"/>
+    <div class="detail-row">
+      <div class="detail-item"><div class="detail-label">Fare</div><div class="detail-value">₹{{ "{:,.0f}".format(booking.fare_amount) }}</div></div>
+      <div class="detail-item"><div class="detail-label">GST</div><div class="detail-value">₹{{ "{:,.0f}".format(booking.taxes) }}</div></div>
+      <div class="detail-item"><div class="detail-label">Total</div><div class="detail-value text-green" style="font-size:1.1rem;">₹{{ "{:,.0f}".format(booking.total_amount) }}</div></div>
+    </div>
+    {% if booking.special_requests %}
+    <hr class="divider"/>
+    <div class="detail-item"><div class="detail-label">Special Requests</div><div class="detail-value">{{ booking.special_requests }}</div></div>
+    {% endif %}
+    <hr class="divider"/>
+    <div class="detail-row">
+      <div class="detail-item"><div class="detail-label">Booked On</div><div class="detail-value">{{ booking.booking_date.strftime('%d %b %Y %H:%M') }}</div></div>
+      {% if booking.check_in_time %}
+      <div class="detail-item"><div class="detail-label">Checked In</div><div class="detail-value">{{ booking.check_in_time.strftime('%d %b %Y %H:%M') }}</div></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Passenger Info -->
+  <div class="card">
+    <div class="card-header"><div class="card-title">Passenger Details</div></div>
+    <div class="detail-row" style="margin-bottom:12px;">
+      <div class="detail-item"><div class="detail-label">Name</div><div class="detail-value">{{ booking.passenger.full_name }}</div></div>
+      <div class="detail-item"><div class="detail-label">Passport</div><div class="detail-value">{{ booking.passenger.passport_number or '—' }}</div></div>
+    </div>
+    <div class="detail-row" style="margin-bottom:12px;">
+      <div class="detail-item"><div class="detail-label">Email</div><div class="detail-value">{{ booking.passenger.email }}</div></div>
+      <div class="detail-item"><div class="detail-label">Phone</div><div class="detail-value">{{ booking.passenger.phone or '—' }}</div></div>
+    </div>
+    <div class="detail-row">
+      <div class="detail-item">
+        <div class="detail-label">Frequent Flyer</div>
+        <div class="detail-value">
+          {{ booking.passenger.frequent_flyer_id }}
+          <span class="badge badge-{{ booking.passenger.frequent_flyer_tier }}" style="margin-left:6px;">{{ booking.passenger.frequent_flyer_tier|title }}</span>
+        </div>
+      </div>
+    </div>
+    <hr class="divider"/>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="{{ url_for('passenger.detail', passenger_id=booking.passenger.id) }}" class="btn btn-outline btn-sm">
+        <i class="fas fa-user"></i> View Passenger
+      </a>
+      {% if booking.status == 'confirmed' %}
+      <form method="POST" action="{{ url_for('airport.checkin_passenger', booking_id=booking.id) }}" style="display:inline;">
+        <button type="submit" class="btn btn-success btn-sm"><i class="fas fa-check"></i> Check In</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Flight Info -->
+<div class="card" style="margin-bottom:24px;">
+  <div class="card-header"><div class="card-title">Flight Details</div></div>
+  <div class="flight-route" style="margin-bottom:16px;">
+    <div style="text-align:center;">
+      <div class="route-code" style="font-size:1.8rem;">{{ booking.flight.route.origin_code }}</div>
+      <div style="font-size:.8rem;color:var(--text2);">{{ booking.flight.route.origin }}</div>
+      <div class="fw-bold text-accent">{{ booking.flight.departure_time.strftime('%H:%M') }}</div>
+    </div>
+    <div style="flex:1;text-align:center;">
+      <i class="fas fa-plane" style="color:var(--accent);font-size:1.2rem;"></i>
+      <div style="font-size:.72rem;color:var(--text3);">{{ booking.flight.flight_number }}</div>
+    </div>
+    <div style="text-align:center;">
+      <div class="route-code" style="font-size:1.8rem;">{{ booking.flight.route.destination_code }}</div>
+      <div style="font-size:.8rem;color:var(--text2);">{{ booking.flight.route.destination }}</div>
+      <div class="fw-bold text-accent">{{ booking.flight.arrival_time.strftime('%H:%M') }}</div>
+    </div>
+  </div>
+  <div class="detail-row">
+    <div class="detail-item"><div class="detail-label">Date</div><div class="detail-value">{{ booking.flight.departure_time.strftime('%d %b %Y') }}</div></div>
+    <div class="detail-item"><div class="detail-label">Aircraft</div><div class="detail-value">{{ booking.flight.aircraft.model }}</div></div>
+    <div class="detail-item"><div class="detail-label">Gate</div><div class="detail-value">{{ booking.flight.gate or '—' }}</div></div>
+    <div class="detail-item"><div class="detail-label">Terminal</div><div class="detail-value">{{ booking.flight.terminal or '—' }}</div></div>
+    <div class="detail-item"><div class="detail-label">Status</div><div class="detail-value"><span class="badge badge-{{ booking.flight.status }}">{{ booking.flight.status|title }}</span></div></div>
+  </div>
+</div>
+
+<!-- Actions -->
+{% if booking.status == 'confirmed' %}
+<div class="card">
+  <div class="card-header"><div class="card-title">Actions</div></div>
+  <div class="d-flex gap-2 flex-wrap">
+    {% if not booking.payment %}
+    <a href="{{ url_for('payment.pay', booking_id=booking.id) }}" class="btn btn-primary">
+      <i class="fas fa-credit-card"></i> Process Payment
+    </a>
+    {% else %}
+    <a href="{{ url_for('payment.receipt', payment_id=booking.payment.id) }}" class="btn btn-outline">
+      <i class="fas fa-receipt"></i> View Receipt
+    </a>
+    {% endif %}
+    <a href="{{ url_for('baggage.checkin', booking_id=booking.id) }}" class="btn btn-outline">
+      <i class="fas fa-suitcase"></i> Baggage Check-in
+    </a>
+    <a href="{{ url_for('ticketing.boarding_pass', booking_id=booking.id) }}" class="btn btn-outline">
+      <i class="fas fa-id-card"></i> Boarding Pass
+    </a>
+    <form method="POST" action="{{ url_for('reservation.cancel', booking_id=booking.id) }}" onsubmit="return confirm('Cancel this booking?')">
+      <button type="submit" class="btn btn-danger"><i class="fas fa-ban"></i> Cancel Booking</button>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

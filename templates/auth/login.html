@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login — SkyWays</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    :root{--sky:#0ea5e9;--sky2:#0284c7;--ink:#0f172a;--ink3:#64748b;--border:#e2e8f0;--bg:#f8fafc;}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);min-height:100vh;display:grid;grid-template-columns:1fr 1fr;}
+    .left{background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 60%,#0ea5e9 100%);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:48px;color:#fff;position:relative;overflow:hidden;}
+    .left::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle at 20% 80%,rgba(14,165,233,.2) 0%,transparent 50%),radial-gradient(circle at 80% 20%,rgba(124,58,237,.2) 0%,transparent 50%);}
+    .left-content{position:relative;z-index:1;max-width:380px;text-align:center;}
+    .brand-icon{width:72px;height:72px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:18px;display:grid;place-items:center;font-size:1.8rem;margin:0 auto 20px;backdrop-filter:blur(10px);}
+    .tagline{font-family:'Syne',sans-serif;font-size:2.1rem;font-weight:800;line-height:1.2;margin-bottom:14px;}
+    .sub{font-size:.88rem;opacity:.7;line-height:1.7;}
+    .features{margin-top:32px;display:flex;flex-direction:column;gap:12px;text-align:left;}
+    .feature{display:flex;align-items:center;gap:12px;font-size:.83rem;}
+    .fi{width:30px;height:30px;background:rgba(255,255,255,.1);border-radius:7px;display:grid;place-items:center;font-size:.8rem;flex-shrink:0;}
+    .right{background:#f8fafc;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:48px 36px;}
+    .form-wrap{width:100%;max-width:400px;}
+    h2{font-family:'Syne',sans-serif;font-size:1.7rem;font-weight:800;color:var(--ink);margin-bottom:4px;}
+    .form-sub{font-size:.85rem;color:var(--ink3);margin-bottom:28px;}
+    .fg{display:flex;flex-direction:column;gap:5px;margin-bottom:16px;}
+    label{font-size:.73rem;font-weight:700;color:#334155;text-transform:uppercase;letter-spacing:.5px;}
+    .iw{position:relative;}
+    .ii{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:.85rem;}
+    input[type=text],input[type=password],input[type=email]{background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:11px 13px 11px 38px;font-family:'Plus Jakarta Sans',sans-serif;font-size:.9rem;color:var(--ink);outline:none;width:100%;transition:all .18s;}
+    input:focus{border-color:var(--sky);box-shadow:0 0 0 3px rgba(14,165,233,.12);}
+    input::placeholder{color:#94a3b8;}
+    .btn-primary{width:100%;padding:13px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--sky),var(--sky2));color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;transition:all .18s;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 14px rgba(14,165,233,.3);margin-bottom:12px;}
+    .btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(14,165,233,.4);}
+    .divider{display:flex;align-items:center;gap:10px;color:#94a3b8;font-size:.8rem;margin:8px 0;}
+    .divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border);}
+    .btn-secondary{width:100%;padding:12px;border-radius:10px;border:1.5px solid var(--border);background:#fff;color:#334155;font-family:'Plus Jakarta Sans',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .18s;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;margin-bottom:20px;}
+    .btn-secondary:hover{border-color:var(--sky);color:var(--sky2);background:#f0f9ff;}
+    .remember{display:flex;align-items:center;gap:8px;font-size:.83rem;color:var(--ink3);margin-bottom:20px;cursor:pointer;}
+    .demo{padding:14px 16px;background:#fff;border:1px solid var(--border);border-radius:10px;}
+    .demo-t{font-weight:700;color:#334155;font-size:.7rem;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+    .demo-c{color:var(--ink3);font-size:.8rem;line-height:2;}
+    code{background:#f0f9ff;color:var(--sky2);padding:1px 6px;border-radius:4px;font-size:.8rem;}
+    .alert{display:flex;align-items:center;gap:8px;padding:11px 14px;border-radius:9px;font-size:.85rem;margin-bottom:14px;}
+    .alert-danger{background:#fef2f2;color:#991b1b;border:1px solid #fecaca;}
+    .alert-success{background:#f0fdf4;color:#166534;border:1px solid #bbf7d0;}
+    .alert-info{background:#f0f9ff;color:#0369a1;border:1px solid #bae6fd;}
+    .alert-warning{background:#fffbeb;color:#92400e;border:1px solid #fde68a;}
+    @media(max-width:768px){body{grid-template-columns:1fr;}.left{display:none;}.right{padding:32px 20px;}}
+  </style>
+</head>
+<body>
+<div class="left">
+  <div class="left-content">
+    <div class="brand-icon"><i class="fas fa-plane-departure"></i></div>
+    <div class="tagline">Fly Anywhere.<br/>Book Anytime.</div>
+    <div class="sub">SkyWays — powering seamless travel for passengers and airline operations.</div>
+    <div class="features">
+      <div class="feature"><div class="fi"><i class="fas fa-ticket"></i></div><span>Instant booking &amp; e-tickets</span></div>
+      <div class="feature"><div class="fi"><i class="fas fa-star"></i></div><span>Frequent flyer rewards</span></div>
+      <div class="feature"><div class="fi"><i class="fas fa-id-card"></i></div><span>Digital boarding passes</span></div>
+      <div class="feature"><div class="fi"><i class="fas fa-tower-broadcast"></i></div><span>Real-time flight updates</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="right">
+  <div class="form-wrap">
+    <h2>Welcome back ✈️</h2>
+    <p class="form-sub">Sign in to your SkyWays account</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+      <div class="alert alert-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+      <div class="fg">
+        <label>Username</label>
+        <div class="iw">
+          <i class="fas fa-user ii"></i>
+          <input type="text" name="username" placeholder="Enter username" required autofocus/>
+        </div>
+      </div>
+      <div class="fg">
+        <label>Password</label>
+        <div class="iw">
+          <i class="fas fa-lock ii"></i>
+          <input type="password" name="password" placeholder="Enter password" required/>
+        </div>
+      </div>
+      <label class="remember">
+        <input type="checkbox" name="remember" style="accent-color:var(--sky);width:15px;height:15px;"/>
+        Remember me
+      </label>
+      <button type="submit" class="btn-primary"><i class="fas fa-right-to-bracket"></i> Sign In</button>
+    </form>
+
+    <div class="divider">new passenger?</div>
+    <a href="{{ url_for('auth.register') }}" class="btn-secondary">
+      <i class="fas fa-user-plus"></i> Create a Passenger Account
+    </a>
+
+    <div class="demo">
+      <div class="demo-t">🔑 Demo Credentials</div>
+      <div class="demo-c">
+        Admin: <code>admin</code> / <code>admin123</code><br/>
+        Staff: <code>staff1</code> / <code>staff123</code>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

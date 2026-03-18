@@ -1,0 +1,106 @@
+{% extends "customer/base.html" %}
+{% block title %}Booking {{ booking.pnr }}{% endblock %}
+{% block content %}
+<div class="page-sm">
+  <div style="margin-bottom:24px;">
+    <a href="{{ url_for('customer.my_bookings') }}" style="color:var(--sky2);font-size:.85rem;font-weight:600;">
+      <i class="fas fa-arrow-left"></i> My Bookings
+    </a>
+  </div>
+
+  <!-- Status banner -->
+  <div style="background:{% if booking.status=='confirmed' %}#f0fdf4{% elif booking.status=='cancelled' %}#fef2f2{% else %}#f0f9ff{% endif %};
+              border:1.5px solid {% if booking.status=='confirmed' %}#bbf7d0{% elif booking.status=='cancelled' %}#fecaca{% else %}#bae6fd{% endif %};
+              border-radius:14px;padding:20px 24px;margin-bottom:24px;
+              display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div>
+      <div style="font-size:.72rem;font-weight:700;color:var(--ink3);margin-bottom:4px;">PNR / BOOKING REFERENCE</div>
+      <div style="font-size:1.8rem;font-weight:800;letter-spacing:3px;">{{ booking.pnr }}</div>
+    </div>
+    <span class="badge badge-{{ booking.status }}" style="font-size:.85rem;padding:8px 18px;">
+      {{ booking.status|replace('_',' ')|upper }}
+    </span>
+  </div>
+
+  <!-- Flight card -->
+  <div class="card" style="margin-bottom:20px;">
+    <div style="background:linear-gradient(135deg,#0f172a,#1e3a5f);border-radius:12px;padding:22px;color:#fff;margin-bottom:20px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="text-align:center;">
+          <div style="font-size:2.2rem;font-weight:800;">{{ booking.flight.route.origin_code }}</div>
+          <div style="font-size:.8rem;opacity:.7;">{{ booking.flight.route.origin }}</div>
+          <div style="font-size:1.1rem;font-weight:700;color:#38bdf8;margin-top:6px;">{{ booking.flight.departure_time.strftime('%H:%M') }}</div>
+          <div style="font-size:.72rem;opacity:.6;">{{ booking.flight.departure_time.strftime('%d %b %Y') }}</div>
+        </div>
+        <div style="text-align:center;flex:1;">
+          <i class="fas fa-plane" style="color:#38bdf8;font-size:1.3rem;"></i>
+          <div style="height:1px;background:rgba(255,255,255,.2);margin:8px 20px;"></div>
+          <div style="font-size:.72rem;opacity:.6;">{{ booking.flight.route.duration_min // 60 }}h {{ booking.flight.route.duration_min % 60 }}m</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:2.2rem;font-weight:800;">{{ booking.flight.route.destination_code }}</div>
+          <div style="font-size:.8rem;opacity:.7;">{{ booking.flight.route.destination }}</div>
+          <div style="font-size:1.1rem;font-weight:700;color:#38bdf8;margin-top:6px;">{{ booking.flight.arrival_time.strftime('%H:%M') }}</div>
+          <div style="font-size:.72rem;opacity:.6;">{{ booking.flight.arrival_time.strftime('%d %b %Y') }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="detail-grid">
+      <div class="dl"><div class="dl-label">Flight No.</div><div class="dl-value">{{ booking.flight.flight_number }}</div></div>
+      <div class="dl"><div class="dl-label">Aircraft</div><div class="dl-value" style="font-size:.85rem;">{{ booking.flight.aircraft.model }}</div></div>
+      <div class="dl"><div class="dl-label">Gate</div><div class="dl-value">{{ booking.flight.gate or 'TBD' }}</div></div>
+      <div class="dl"><div class="dl-label">Terminal</div><div class="dl-value">{{ booking.flight.terminal or 'TBD' }}</div></div>
+      <div class="dl"><div class="dl-label">Class</div><div class="dl-value">{{ booking.cabin_class|title }}</div></div>
+      <div class="dl"><div class="dl-label">Seat</div><div class="dl-value">{{ booking.seat_number or '—' }}</div></div>
+      <div class="dl"><div class="dl-label">Status</div>
+        <div class="dl-value"><span class="badge badge-{{ booking.flight.status }}">{{ booking.flight.status|replace('_',' ')|title }}</span></div>
+      </div>
+      <div class="dl"><div class="dl-label">Booked On</div><div class="dl-value" style="font-size:.82rem;">{{ booking.booking_date.strftime('%d %b %Y') }}</div></div>
+    </div>
+    {% if booking.special_requests %}
+    <hr class="div"/>
+    <div class="dl"><div class="dl-label">Special Requests</div><div class="dl-value" style="font-size:.88rem;">{{ booking.special_requests }}</div></div>
+    {% endif %}
+  </div>
+
+  <!-- Fare -->
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-title">Fare Breakdown</div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span style="color:var(--ink3);">Base Fare</span><span style="font-weight:700;">₹{{ "{:,.0f}".format(booking.fare_amount) }}</span></div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span style="color:var(--ink3);">GST (18%)</span><span style="font-weight:700;">₹{{ "{:,.0f}".format(booking.taxes) }}</span></div>
+    <hr class="div"/>
+    <div style="display:flex;justify-content:space-between;">
+      <span style="font-weight:800;">Total</span>
+      <span style="font-weight:800;font-size:1.15rem;color:var(--green);">₹{{ "{:,.0f}".format(booking.total_amount) }}</span>
+    </div>
+    {% if booking.payment %}
+    <hr class="div"/>
+    <div style="display:flex;align-items:center;gap:8px;color:var(--green);font-weight:600;font-size:.88rem;">
+      <i class="fas fa-circle-check"></i>
+      Paid via {{ booking.payment.method|replace('_',' ')|title }}
+      · TXN: {{ booking.payment.transaction_id }}
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Actions -->
+  <div style="display:flex;gap:12px;flex-wrap:wrap;">
+    {% if not booking.payment and booking.status == 'confirmed' %}
+    <a href="{{ url_for('customer.pay', booking_id=booking.id) }}" class="btn btn-sky">
+      <i class="fas fa-credit-card"></i> Pay Now
+    </a>
+    {% endif %}
+    {% if booking.status == 'confirmed' %}
+    <a href="{{ url_for('ticketing.boarding_pass', booking_id=booking.id) }}" class="btn btn-outline">
+      <i class="fas fa-id-card"></i> Boarding Pass
+    </a>
+    <form method="POST" action="{{ url_for('customer.cancel', booking_id=booking.id) }}"
+          onsubmit="return confirm('Cancel booking {{ booking.pnr }}? Refund in 5–7 business days.')">
+      <button type="submit" class="btn btn-danger-soft">
+        <i class="fas fa-ban"></i> Cancel Booking
+      </button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

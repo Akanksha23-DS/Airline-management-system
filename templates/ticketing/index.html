@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Tickets{% endblock %}
+{% block page_title %}Ticketing{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left"><h1>E-Tickets</h1><p>All issued tickets and boarding passes.</p></div>
+</div>
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Ticket No.</th><th>PNR</th><th>Passenger</th><th>Flight</th><th>Route</th><th>Issued</th><th>Boarding Pass</th><th></th></tr></thead>
+      <tbody>
+        {% for t in tickets %}
+        <tr>
+          <td><span class="tag">{{ t.ticket_number }}</span></td>
+          <td><span class="tag">{{ t.booking.pnr }}</span></td>
+          <td>{{ t.booking.passenger.full_name }}</td>
+          <td>{{ t.booking.flight.flight_number }}</td>
+          <td>{{ t.booking.flight.route.origin_code }} → {{ t.booking.flight.route.destination_code }}</td>
+          <td style="font-size:.8rem;color:var(--text2);">{{ t.issued_at.strftime('%d %b %Y %H:%M') }}</td>
+          <td>
+            {% if t.boarding_pass %}
+            <span class="badge badge-confirmed">Issued</span>
+            {% else %}
+            <span class="badge badge-pending">Not Issued</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="d-flex gap-2">
+              <a href="{{ url_for('ticketing.view', ticket_id=t.id) }}" class="btn btn-outline btn-sm"><i class="fas fa-eye"></i></a>
+              <a href="{{ url_for('ticketing.boarding_pass', booking_id=t.booking_id) }}" class="btn btn-primary btn-sm"><i class="fas fa-id-card"></i></a>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" style="text-align:center;padding:40px;color:var(--text3);">No tickets issued yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Routes{% endblock %}
+{% block page_title %}Route Management{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left"><h1>Routes</h1></div>
+  <div class="page-header-actions">
+    <a href="{{ url_for('admin.index') }}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Back</a>
+    <a href="{{ url_for('admin.add_route') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Add Route</a>
+  </div>
+</div>
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Origin</th><th>Destination</th><th>Distance</th><th>Duration</th><th>Base Fare</th></tr></thead>
+      <tbody>
+        {% for r in routes %}
+        <tr>
+          <td><span class="route-code" style="font-size:1rem;">{{ r.origin_code }}</span> <span style="color:var(--text2);font-size:.82rem;">{{ r.origin }}</span></td>
+          <td><span class="route-code" style="font-size:1rem;">{{ r.destination_code }}</span> <span style="color:var(--text2);font-size:.82rem;">{{ r.destination }}</span></td>
+          <td>{{ r.distance_km }} km</td>
+          <td>{{ r.duration_min // 60 }}h {{ r.duration_min % 60 }}m</td>
+          <td class="fw-bold text-green">₹{{ "{:,.0f}".format(r.base_fare) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

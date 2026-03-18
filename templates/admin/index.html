@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel{% endblock %}
+{% block page_title %}Admin Panel{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left"><h1>Admin Panel</h1><p>System control, user management and configuration.</p></div>
+</div>
+<div class="grid-3" style="margin-bottom:24px;">
+  <a href="{{ url_for('admin.users') }}" class="card" style="text-decoration:none;display:flex;align-items:center;gap:16px;">
+    <div class="stat-icon purple" style="width:48px;height:48px;font-size:1.2rem;flex-shrink:0;"><i class="fas fa-users-gear"></i></div>
+    <div><div style="font-family:var(--font-display);font-weight:700;margin-bottom:2px;">User Management</div><div style="font-size:.78rem;color:var(--text2);">{{ users|length }} users</div></div>
+  </a>
+  <a href="{{ url_for('admin.aircraft') }}" class="card" style="text-decoration:none;display:flex;align-items:center;gap:16px;">
+    <div class="stat-icon blue" style="width:48px;height:48px;font-size:1.2rem;flex-shrink:0;"><i class="fas fa-plane"></i></div>
+    <div><div style="font-family:var(--font-display);font-weight:700;margin-bottom:2px;">Fleet Management</div><div style="font-size:.78rem;color:var(--text2);">{{ aircraft|length }} aircraft</div></div>
+  </a>
+  <a href="{{ url_for('admin.routes') }}" class="card" style="text-decoration:none;display:flex;align-items:center;gap:16px;">
+    <div class="stat-icon green" style="width:48px;height:48px;font-size:1.2rem;flex-shrink:0;"><i class="fas fa-route"></i></div>
+    <div><div style="font-family:var(--font-display);font-weight:700;margin-bottom:2px;">Route Management</div><div style="font-size:.78rem;color:var(--text2);">{{ routes|length }} routes</div></div>
+  </a>
+</div>
+<div class="card">
+  <div class="card-header"><div class="card-title">System Users</div><a href="{{ url_for('admin.add_user') }}" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Add User</a></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Created</th><th></th></tr></thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td class="fw-bold">{{ u.username }}</td>
+          <td style="color:var(--text2);">{{ u.email }}</td>
+          <td><span class="badge badge-{{ 'confirmed' if u.role == 'admin' else 'pending' }}">{{ u.role|title }}</span></td>
+          <td><span class="badge badge-{{ 'confirmed' if u.is_active else 'cancelled' }}">{{ 'Active' if u.is_active else 'Inactive' }}</span></td>
+          <td style="font-size:.8rem;color:var(--text2);">{{ u.created_at.strftime('%d %b %Y') }}</td>
+          <td>
+            <form method="POST" action="{{ url_for('admin.toggle_user', user_id=u.id) }}" style="display:inline;">
+              <button type="submit" class="btn btn-outline btn-sm">{% if u.is_active %}<i class="fas fa-user-slash"></i>{% else %}<i class="fas fa-user-check"></i>{% endif %}</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

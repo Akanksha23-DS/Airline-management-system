@@ -1,0 +1,151 @@
+{% extends "customer/base.html" %}
+{% block title %}Search Flights{% endblock %}
+
+{% block content %}
+<div class="page">
+  <div class="section-head">
+    <div>
+      <div class="section-title">Search Flights</div>
+      <div class="section-sub">Find the best fares for your journey</div>
+    </div>
+  </div>
+
+  <!-- Search Form -->
+  <div class="card" style="margin-bottom:24px;">
+    <form method="POST">
+      <div class="form-row">
+        <div class="form-group">
+          <label>From</label>
+          <div class="input-icon">
+            <i class="fas fa-plane-departure"></i>
+            <input type="text" name="origin" class="form-control" value="{{ origin }}" placeholder="e.g. BOM or Mumbai" required/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>To</label>
+          <div class="input-icon">
+            <i class="fas fa-plane-arrival"></i>
+            <input type="text" name="destination" class="form-control" value="{{ destination }}" placeholder="e.g. DEL or Delhi" required/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" name="date" class="form-control" value="{{ date_str or today }}" required/>
+        </div>
+        <div class="form-group">
+          <label>Class</label>
+          <select name="cabin" class="form-control">
+            <option value="economy" {% if cabin=='economy' %}selected{% endif %}>Economy</option>
+            <option value="business" {% if cabin=='business' %}selected{% endif %}>Business</option>
+            <option value="first" {% if cabin=='first' %}selected{% endif %}>First Class</option>
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-sky"><i class="fas fa-search"></i> Search</button>
+    </form>
+  </div>
+
+  <!-- Available Routes hint -->
+  {% if not searched %}
+  <div class="card" style="margin-bottom:24px;background:var(--sky-bg);border-color:#bae6fd;">
+    <div class="card-title"><i class="fas fa-route" style="color:var(--sky);"></i> Available Routes</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+      {% for r in routes %}
+      <span style="padding:5px 12px;background:#fff;border:1.5px solid #bae6fd;border-radius:20px;font-size:.8rem;font-weight:600;color:var(--sky2);">
+        {{ r.origin_code }} → {{ r.destination_code }}
+        <span style="color:var(--ink3);font-weight:500;"> ₹{{ "{:,.0f}".format(r.base_fare) }}</span>
+      </span>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Results -->
+  {% if flights %}
+  <div style="font-size:.9rem;color:var(--ink3);margin-bottom:14px;font-weight:600;">
+    {{ flights|length }} flight(s) found
+    {% if origin and destination %} · {{ origin }} → {{ destination }}{% endif %}
+    {% if date_str %} · {{ date_str }}{% endif %}
+  </div>
+
+  {% for f in flights %}
+  <div class="flight-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+      <!-- Route -->
+      <div class="f-route" style="flex:2;min-width:280px;">
+        <div style="text-align:center;">
+          <div class="f-code">{{ f.route.origin_code }}</div>
+          <div class="f-city">{{ f.route.origin }}</div>
+          <div class="f-time">{{ f.departure_time.strftime('%H:%M') }}</div>
+        </div>
+        <div class="f-mid" style="flex:1;">
+          <i class="fas fa-plane"></i>
+          <div class="f-mid-line"></div>
+          <div class="f-mid-dur">{{ f.route.duration_min // 60 }}h {{ f.route.duration_min % 60 }}m</div>
+        </div>
+        <div style="text-align:center;">
+          <div class="f-code">{{ f.route.destination_code }}</div>
+          <div class="f-city">{{ f.route.destination }}</div>
+          <div class="f-time">{{ f.arrival_time.strftime('%H:%M') }}</div>
+        </div>
+      </div>
+
+      <!-- Meta -->
+      <div style="display:flex;flex-direction:column;gap:4px;min-width:120px;">
+        <span style="font-size:.8rem;font-weight:700;">{{ f.flight_number }}</span>
+        <span style="font-size:.75rem;color:var(--ink3);">{{ f.aircraft.model }}</span>
+        <span style="font-size:.75rem;color:var(--ink3);">Gate {{ f.gate or 'TBD' }}</span>
+        <span style="font-size:.75rem;color:var(--ink3);">{{ f.departure_time.strftime('%d %b %Y') }}</span>
+        <span class="badge badge-{{ f.status }}" style="align-self:flex-start;">{{ f.status|replace('_',' ')|title }}</span>
+      </div>
+
+      <!-- Fares + CTA -->
+      <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-end;">
+        <!-- Economy -->
+        {% if f.economy_fare %}
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div>
+            <div style="font-size:.7rem;color:var(--ink3);font-weight:700;">ECONOMY</div>
+            <div style="font-size:1.2rem;font-weight:800;color:var(--green);">₹{{ "{:,.0f}".format(f.economy_fare) }}</div>
+            <div style="font-size:.68rem;color:var(--muted);">+18% GST</div>
+          </div>
+          <a href="{{ url_for('customer.book', flight_id=f.id, cabin='economy') }}" class="btn btn-sky btn-sm">Book</a>
+        </div>
+        {% endif %}
+        <!-- Business -->
+        {% if f.business_fare %}
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div>
+            <div style="font-size:.7rem;color:var(--ink3);font-weight:700;">BUSINESS</div>
+            <div style="font-size:1.2rem;font-weight:800;color:var(--sky2);">₹{{ "{:,.0f}".format(f.business_fare) }}</div>
+            <div style="font-size:.68rem;color:var(--muted);">+18% GST</div>
+          </div>
+          <a href="{{ url_for('customer.book', flight_id=f.id, cabin='business') }}" class="btn btn-outline btn-sm">Book</a>
+        </div>
+        {% endif %}
+        <!-- First -->
+        {% if f.first_fare %}
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div>
+            <div style="font-size:.7rem;color:#854d0e;font-weight:700;">FIRST CLASS</div>
+            <div style="font-size:1.2rem;font-weight:800;color:#854d0e;">₹{{ "{:,.0f}".format(f.first_fare) }}</div>
+            <div style="font-size:.68rem;color:var(--muted);">+18% GST</div>
+          </div>
+          <a href="{{ url_for('customer.book', flight_id=f.id, cabin='first') }}" class="btn btn-sm" style="background:#fef3c7;color:#854d0e;border:1px solid #fde68a;">Book</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+
+  {% elif searched %}
+  <div style="text-align:center;padding:60px 20px;color:var(--ink3);">
+    <i class="fas fa-plane-slash" style="font-size:3rem;opacity:.3;display:block;margin-bottom:16px;"></i>
+    <div style="font-size:1.1rem;font-weight:700;margin-bottom:8px;">No flights found</div>
+    <p style="font-size:.88rem;">Try different dates or check our available routes above.</p>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

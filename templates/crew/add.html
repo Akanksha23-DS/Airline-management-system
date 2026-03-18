@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Add Crew Member{% endblock %}
+{% block page_title %}Add Crew Member{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left"><h1>Add Crew Member</h1></div>
+  <a href="{{ url_for('crew.index') }}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Back</a>
+</div>
+<div class="card" style="max-width:700px;">
+  <form method="POST">
+    <div class="form-row">
+      <div class="form-group"><label>Employee ID</label><input type="text" name="employee_id" class="form-control" placeholder="e.g. PIL005" required/></div>
+      <div class="form-group">
+        <label>Role</label>
+        <select name="role" class="form-control" required>
+          <option value="">-- Select Role --</option>
+          <option>Captain</option><option>First Officer</option>
+          <option>Purser</option><option>Cabin Crew</option><option>Ground Staff</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>First Name</label><input type="text" name="first_name" class="form-control" required/></div>
+      <div class="form-group"><label>Last Name</label><input type="text" name="last_name" class="form-control" required/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Email</label><input type="email" name="email" class="form-control"/></div>
+      <div class="form-group"><label>Phone</label><input type="tel" name="phone" class="form-control"/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>License Number</label><input type="text" name="license_number" class="form-control"/></div>
+      <div class="form-group"><label>License Expiry</label><input type="date" name="license_expiry" class="form-control"/></div>
+      <div class="form-group"><label>Base Airport</label><input type="text" name="base_airport" class="form-control" placeholder="e.g. BOM"/></div>
+    </div>
+    <div class="d-flex gap-2 mt-4">
+      <button type="submit" class="btn btn-primary"><i class="fas fa-plus"></i> Add Crew Member</button>
+      <a href="{{ url_for('crew.index') }}" class="btn btn-outline">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Assign Crew{% endblock %}
+{% block page_title %}Assign Crew to Flight{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left"><h1>Assign Crew</h1><p>Assign available crew members to a flight.</p></div>
+  <a href="{{ url_for('crew.index') }}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Back</a>
+</div>
+<div class="card" style="max-width:700px;">
+  <form method="POST">
+    <div class="form-group">
+      <label>Select Flight</label>
+      <select name="flight_id" class="form-control" required>
+        <option value="">-- Select Flight --</option>
+        {% for f in flights %}
+        <option value="{{ f.id }}">{{ f.flight_number }} — {{ f.route.origin_code }} → {{ f.route.destination_code }} ({{ f.departure_time.strftime('%d %b %H:%M') }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Select Crew Members (hold Ctrl/Cmd for multiple)</label>
+      <select name="crew_ids" class="form-control" multiple size="10" style="height:auto;">
+        {% for c in crew %}
+        <option value="{{ c.id }}">{{ c.full_name }} — {{ c.role }} ({{ c.employee_id }})</option>
+        {% endfor %}
+      </select>
+      <div style="font-size:.75rem;color:var(--text3);margin-top:4px;">Showing only available crew members.</div>
+    </div>
+    <div class="d-flex gap-2 mt-4">
+      <button type="submit" class="btn btn-primary"><i class="fas fa-check"></i> Assign Crew</button>
+      <a href="{{ url_for('crew.index') }}" class="btn btn-outline">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
